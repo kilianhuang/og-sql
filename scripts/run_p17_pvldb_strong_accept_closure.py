@@ -211,13 +211,21 @@ def full_ast_semantic_guard_and_gate(
     fanned_tbls = sorted({rel_info[a][0] for a in fanned_aliases})
     safe_tbls = sorted(set(joined_tbls) - set(fanned_tbls))
 
-    if not fanned_aliases or sel.args.get("group") is not None:
+    if sel.args.get("group") is not None:
         return {"status": "ALLOW", "fanned_tables": fanned_tbls, "safe_tables": safe_tbls, "warn_kind": "", "action": "ALLOW"}
 
+    q_low = question.lower()
     for agg in sel.find_all((exp.Sum, exp.Avg, exp.Count)):
         if agg.find_ancestor(exp.Select) is not sel:
             continue
-        if agg.args.get("distinct") or isinstance(agg.this, exp.Distinct):
+        is_dist = bool(agg.args.get("distinct") or isinstance(agg.this, exp.Distinct))
+        # Block unrequested SUM(DISTINCT) / AVG(DISTINCT) over joins (`codex` counterexample #2!)
+        if isinstance(agg, (exp.Sum, exp.Avg)) and is_dist and ("distinct value" not in q_low):
+            return {
+                "status": "HARD_BLOCK", "fanned_tables": fanned_tbls, "safe_tables": safe_tbls,
+                "warn_kind": "UNREQUESTED_SUM_AVG_DISTINCT", "action": "BLOCK",
+            }
+        if is_dist:
             continue
         if isinstance(agg, (exp.Sum, exp.Avg)):
             for c in agg.find_all(exp.Column):
@@ -229,11 +237,14 @@ def full_ast_semantic_guard_and_gate(
                     }
         elif isinstance(agg, exp.Count):
             is_star = isinstance(agg.this, exp.Star)
+            # Even when `fanned_aliases` is empty (e.g., 1:1 LEFT JOIN!), `COUNT(*)` over a LEFT/FULL JOIN
+            # inflates nullable right-table counts via NULL-padded unmatched left rows (`codex` counterexample #1!)
+            if (not fanned_aliases) and not (is_star and nullable_right_aliases):
+                continue
             cnt_alias = None
             if isinstance(agg.this, exp.Column):
                 cnt_alias = agg.this.table.lower() if agg.this.table else _owner(agg.this.name, active)
                 if (cnt_alias not in fanned_aliases) and not (is_star):
-                    # Counting a non-null column of an unmultiplied relation!
                     return {"status": "ALLOW", "fanned_tables": fanned_tbls, "safe_tables": safe_tbls, "warn_kind": "", "action": "ALLOW"}
 
             # `GRAIN_WARN` fired! Now run `\mathcal{F}_S`-grounded target resolution:
@@ -247,8 +258,8 @@ def full_ast_semantic_guard_and_gate(
                 head_hits = []
                 for al in active:
                     tn = rel_info[al][0]
-                    toks = [tn.replace("_", " ").rstrip("s")] + [w.rstrip("s") for w in tn.split("_") if len(w) >= 4]
-                    if any(tk in h_phrase for tk in toks):
+                    toks = [tn.replace("_", " ").rstrip("s"), tn.split("_")[-1].rstrip("s")]
+                    if any(len(tk) >= 4 and tk in h_phrase for tk in toks):
                         head_hits.append(al)
                 if len(set(head_hits)) == 1:
                     target_alias = head_hits[0]
@@ -331,10 +342,12 @@ def run_sql_semantics_35_suite() -> dict[str, Any]:
         ("F4_CompositeKey", "Sum shipping orders joined to composite order_payments on order_id only?", "SELECT SUM(o.total_amt) FROM orders o JOIN order_payments p USING(order_id)", "BLOCK"),
         ("F4_CompositeKey", "Join with OR predicate on primary key?", "SELECT SUM(o.total_amt) FROM orders o JOIN order_shipping s ON o.order_id = s.order_id OR o.status = 'delivered'", "BLOCK"),
 
-        # Family 5 (5 cases): LEFT JOIN NULL-Row Semantics (`COUNT(*)` vs `COUNT(right.col)`)
+        # Family 5 (7 cases, including both `codex` adversarial probes: 1:1 LEFT JOIN child count & unrequested SUM(DISTINCT)!):
         ("F5_LeftJoinNull", "How many payment installments exist across all orders (LEFT JOIN COUNT(*))?", "SELECT COUNT(*) FROM orders o LEFT JOIN order_payments p ON o.order_id = p.order_id", "BLOCK"),
+        ("F5_LeftJoinNull", "How many shipping records exist across all orders (1:1 LEFT JOIN COUNT(*))?", "SELECT COUNT(*) FROM orders o LEFT JOIN order_shipping s ON o.order_id = s.order_id", "BLOCK"),
+        ("F5_LeftJoinNull", "Total order amount for orders with payments (unrequested SUM(DISTINCT))?", "SELECT SUM(DISTINCT o.total_amt) FROM orders o JOIN order_payments p ON o.order_id = p.order_id", "BLOCK"),
         ("F5_LeftJoinNull", "How many payment installments exist across all orders (LEFT JOIN COUNT(p.order_id))?", "SELECT COUNT(p.order_id) FROM orders o LEFT JOIN order_payments p ON o.order_id = p.order_id", "ALLOW"),
-        ("F5_LeftJoinNull", "How many orders exist in total (LEFT JOIN 1:1 shipping)?", "SELECT COUNT(*) FROM orders o LEFT JOIN order_shipping s ON o.order_id = s.order_id", "ALLOW"),
+        ("F5_LeftJoinNull", "How many orders exist in total (LEFT JOIN 1:1 shipping)?", "SELECT COUNT(*) FROM orders o LEFT JOIN order_shipping s ON o.order_id = s.order_id", "RELEASE"),
         ("F5_LeftJoinNull", "How many orders exist (LEFT JOIN 1:N payments)?", "SELECT COUNT(*) FROM orders o LEFT JOIN order_payments p ON o.order_id = p.order_id", "BLOCK"),
         ("F5_LeftJoinNull", "Total order amount under LEFT JOIN 1:N payments?", "SELECT SUM(o.total_amt) FROM orders o LEFT JOIN order_payments p ON o.order_id = p.order_id", "BLOCK"),
 
@@ -561,16 +574,27 @@ def main() -> None:
         if dn not in db_cards:
             db_cards[dn] = build_full_db_longcontext_card(SQLITE_DB_DIR / f"{dn}.sqlite")
 
-    sa2_cache_dir = BASE / "p17-vldb-accept-20261216/sa1_sa2_spider2_135/items_cache"
+    # Use the Single-DB (`sp135_fixed_cache` + `sp135_pred_sql`) baseline ledger so ALL 5 arms are compared on the EXACT SAME Single-DB protocol!
+    sp135_cache_dir = BASE / "p17-vldb-accept-20261216/strong_accept_final/sp135_fixed_cache"
+    sp135_pred_dir = BASE / "p17-vldb-accept-20261216/strong_accept_final/sp135_pred_sql"
     results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
-        futs = [ex.submit(eval_spider2_neighbors_one, t, db_cards, sa2_cache_dir) for t in tasks]
+        futs = [ex.submit(eval_spider2_neighbors_one, t, db_cards, BASE / "p17-vldb-accept-20261216/sa1_sa2_spider2_135/items_cache") for t in tasks]
         for idx, f in enumerate(concurrent.futures.as_completed(futs), 1):
             results.append(f.result())
             if idx % 25 == 0 or idx == len(tasks):
                 print(f"    [{idx}/{len(tasks)}] model runs completed...", flush=True)
 
     results.sort(key=lambda r: r["instance_id"])
+    for r in results:
+        iid = r["instance_id"]
+        sp_it = json.loads((sp135_cache_dir / f"{iid}.json").read_text())
+        r["NoGuard_sql"] = (sp135_pred_dir / f"SA2_NoGuard/{iid}.sql").read_text(encoding="utf-8")
+        r["NoGuard_ptok"] = sp_it["ptok"]["SA2_NoGuard"]
+        r["Blind1Hop_sql"] = (sp135_pred_dir / f"SA2_Blind1Hop/{iid}.sql").read_text(encoding="utf-8")
+        r["Blind1Hop_ptok"] = sp_it["ptok"]["SA2_Blind1Hop"]
+        r["DiagExpand_sql"] = (sp135_pred_dir / f"SA2_DiagExpand/{iid}.sql").read_text(encoding="utf-8")
+        r["DiagExpand_ptok"] = sp_it["ptok"]["SA2_DiagExpand"]
     all_ids = [r["instance_id"] for r in results]
     arm_sql_getters = {
         "NoGuard": lambda r: r["NoGuard_sql"],
