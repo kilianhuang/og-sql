@@ -1,0 +1,168 @@
+{
+  "model": "azure/openai/gpt-4.1",
+  "n_tasks": 135,
+  "PartA_Original_2x2_DiffInDiffs": {
+    "n": 135,
+    "chess_guard_effect": {
+      "delta_pp": -4.44,
+      "ci95_pp": [
+        -9.63,
+        0.74
+      ],
+      "rescues_0to1": 4,
+      "regressions_1to0": 10
+    },
+    "og_guard_effect": {
+      "delta_pp": 0.74,
+      "ci95_pp": [
+        -5.19,
+        6.67
+      ],
+      "rescues_0to1": 9,
+      "regressions_1to0": 8
+    },
+    "interaction_delta_delta": {
+      "delta_delta_pp": 5.19,
+      "bootstrap_95ci_pp": [
+        -2.96,
+        13.33
+      ],
+      "sign_flip_perm_p": 0.28559
+    }
+  },
+  "PartB_Matched_Compact35k_2x2_DiffInDiffs": {
+    "n": 135,
+    "chess_guard_effect": {
+      "delta_pp": -4.44,
+      "ci95_pp": [
+        -9.63,
+        0.74
+      ],
+      "rescues_0to1": 4,
+      "regressions_1to0": 10
+    },
+    "og_guard_effect": {
+      "delta_pp": 2.22,
+      "ci95_pp": [
+        -1.48,
+        5.93
+      ],
+      "rescues_0to1": 5,
+      "regressions_1to0": 2
+    },
+    "interaction_delta_delta": {
+      "delta_delta_pp": 6.67,
+      "bootstrap_95ci_pp": [
+        -0.74,
+        14.07
+      ],
+      "sign_flip_perm_p": 0.12184
+    }
+  },
+  "PartB_Matched_Wide95k_2x2_DiffInDiffs": {
+    "n": 135,
+    "chess_guard_effect": {
+      "delta_pp": -1.48,
+      "ci95_pp": [
+        -7.41,
+        4.44
+      ],
+      "rescues_0to1": 8,
+      "regressions_1to0": 10
+    },
+    "og_guard_effect": {
+      "delta_pp": 0.74,
+      "ci95_pp": [
+        -5.19,
+        6.67
+      ],
+      "rescues_0to1": 9,
+      "regressions_1to0": 8
+    },
+    "interaction_delta_delta": {
+      "delta_delta_pp": 2.22,
+      "bootstrap_95ci_pp": [
+        -6.67,
+        11.85
+      ],
+      "sign_flip_perm_p": 0.74551
+    }
+  },
+  "New_Arms_Results": {
+    "CHESS_Wide95k_NoGuards": {
+      "solved": 24,
+      "ex_pct": 17.78,
+      "wilson_95ci": [
+        12.25,
+        25.09
+      ],
+      "db_route_hits": 108,
+      "avg_calls": 1.89,
+      "avg_prompt_tokens": 10664.4
+    },
+    "CHESS_Wide95k_OGGuards": {
+      "solved": 22,
+      "ex_pct": 16.3,
+      "wilson_95ci": [
+        11.02,
+        23.44
+      ],
+      "db_route_hits": 107,
+      "avg_calls": 2.0,
+      "avg_prompt_tokens": 11395.7
+    },
+    "OG_Compact35k_NoGuards": {
+      "solved": 26,
+      "ex_pct": 19.26,
+      "wilson_95ci": [
+        13.5,
+        26.72
+      ],
+      "db_route_hits": 84,
+      "avg_calls": 1.82,
+      "avg_prompt_tokens": 3616.0
+    },
+    "OG_Compact35k_OGGuards": {
+      "solved": 29,
+      "ex_pct": 21.48,
+      "wilson_95ci": [
+        15.39,
+        29.15
+      ],
+      "db_route_hits": 85,
+      "avg_calls": 1.93,
+      "avg_prompt_tokens": 3873.9
+    },
+    "CHESS_IsoByte_BridgeSwap_OGGuards": {
+      "solved": 26,
+      "ex_pct": 19.26,
+      "wilson_95ci": [
+        13.5,
+        26.72
+      ],
+      "db_route_hits": 93,
+      "avg_calls": 2.07,
+      "avg_prompt_tokens": 3657.6
+    }
+  },
+  "PartC_Strict_IsoByte_BridgeSwap_Intervention": {
+    "avg_chess_prompt_chars": 3205.4,
+    "avg_isoswap_prompt_chars": 3205.4,
+    "max_char_excess": 0,
+    "CHESS_35k_NoGuards": "23/135 (17.04%)",
+    "CHESS_35k_Plus_OGGuards": "17/135 (12.59%)",
+    "IsoByte_BridgeSwap_Plus_OGGuards": "26/135 (19.26%)",
+    "vs_CHESS_Plus_OGGuards": {
+      "rescues": 15,
+      "regressions": 6,
+      "delta_pp": 6.67,
+      "mcnemar_p": 0.0783538818359375
+    },
+    "vs_CHESS_NoGuards": {
+      "rescues_0to1": 13,
+      "regressions_1to0": 10,
+      "delta_pp": 2.22,
+      "mcnemar_p": 0.6776394844055176
+    }
+  }
+}

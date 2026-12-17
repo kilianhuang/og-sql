@@ -1,0 +1,233 @@
+{
+  "model": "azure/openai/gpt-4.1",
+  "n_tasks": 135,
+  "Turn1_Initial_Solved": 20,
+  "SA1_Frozen_Initial_SQL_4Way_Counterfactual": {
+    "J_JOIN_MULTIPLICITY": {
+      "n_tasks": 72,
+      "turn1_initial_passed": 2,
+      "arms": {
+        "SA1_C1_Generic_Cols": {
+          "solved": 5,
+          "rescues_0to1": 4,
+          "regressions_1to0": 1,
+          "net_gain": 3,
+          "rescued_ids": [
+            "local029",
+            "local128",
+            "local156",
+            "local219"
+          ],
+          "regressed_ids": [
+            "local040"
+          ]
+        },
+        "SA1_C2_Keys_Bridges": {
+          "solved": 4,
+          "rescues_0to1": 2,
+          "regressions_1to0": 0,
+          "net_gain": 2,
+          "rescued_ids": [
+            "local029",
+            "local219"
+          ],
+          "regressed_ids": []
+        },
+        "SA1_C3_DeepCols_Vals": {
+          "solved": 3,
+          "rescues_0to1": 1,
+          "regressions_1to0": 0,
+          "net_gain": 1,
+          "rescued_ids": [
+            "local219"
+          ],
+          "regressed_ids": []
+        },
+        "SA1_C4_Joint_Keys_Cols": {
+          "solved": 4,
+          "rescues_0to1": 2,
+          "regressions_1to0": 0,
+          "net_gain": 2,
+          "rescued_ids": [
+            "local029",
+            "local219"
+          ],
+          "regressed_ids": []
+        }
+      }
+    },
+    "F_FILTER_OR_COLUMN": {
+      "n_tasks": 20,
+      "turn1_initial_passed": 1,
+      "arms": {
+        "SA1_C1_Generic_Cols": {
+          "solved": 2,
+          "rescues_0to1": 1,
+          "regressions_1to0": 0,
+          "net_gain": 1,
+          "rescued_ids": [
+            "local170"
+          ],
+          "regressed_ids": []
+        },
+        "SA1_C2_Keys_Bridges": {
+          "solved": 1,
+          "rescues_0to1": 0,
+          "regressions_1to0": 0,
+          "net_gain": 0,
+          "rescued_ids": [],
+          "regressed_ids": []
+        },
+        "SA1_C3_DeepCols_Vals": {
+          "solved": 0,
+          "rescues_0to1": 0,
+          "regressions_1to0": 1,
+          "net_gain": -1,
+          "rescued_ids": [],
+          "regressed_ids": [
+            "local275"
+          ]
+        },
+        "SA1_C4_Joint_Keys_Cols": {
+          "solved": 2,
+          "rescues_0to1": 1,
+          "regressions_1to0": 0,
+          "net_gain": 1,
+          "rescued_ids": [
+            "local170"
+          ],
+          "regressed_ids": []
+        }
+      }
+    },
+    "ALL_WARNED": {
+      "n_tasks": 92,
+      "turn1_initial_passed": 3,
+      "arms": {
+        "SA1_C1_Generic_Cols": {
+          "solved": 7,
+          "rescues_0to1": 5,
+          "regressions_1to0": 1,
+          "net_gain": 4,
+          "rescued_ids": [
+            "local029",
+            "local128",
+            "local156",
+            "local170",
+            "local219"
+          ],
+          "regressed_ids": [
+            "local040"
+          ]
+        },
+        "SA1_C2_Keys_Bridges": {
+          "solved": 5,
+          "rescues_0to1": 2,
+          "regressions_1to0": 0,
+          "net_gain": 2,
+          "rescued_ids": [
+            "local029",
+            "local219"
+          ],
+          "regressed_ids": []
+        },
+        "SA1_C3_DeepCols_Vals": {
+          "solved": 3,
+          "rescues_0to1": 1,
+          "regressions_1to0": 1,
+          "net_gain": 0,
+          "rescued_ids": [
+            "local219"
+          ],
+          "regressed_ids": [
+            "local275"
+          ]
+        },
+        "SA1_C4_Joint_Keys_Cols": {
+          "solved": 6,
+          "rescues_0to1": 3,
+          "regressions_1to0": 0,
+          "net_gain": 3,
+          "rescued_ids": [
+            "local029",
+            "local170",
+            "local219"
+          ],
+          "regressed_ids": []
+        }
+      }
+    }
+  },
+  "SA2_Portable_Policy_vs_Blind1Hop": {
+    "SA2_NoGuard_3Turn": {
+      "solved": 21,
+      "ex_pct": 15.56,
+      "avg_prompt_tokens": 3785.7,
+      "avg_calls": 2.13,
+      "vs_Turn1_Initial": {
+        "rescues_0to1": 2,
+        "regressions_1to0": 1,
+        "net": 1
+      },
+      "vs_NoGuard_3Turn": {
+        "rescues_0to1": 0,
+        "regressions_1to0": 0,
+        "net": 0
+      }
+    },
+    "SA2_StaticGuard_3Turn": {
+      "solved": 21,
+      "ex_pct": 15.56,
+      "avg_prompt_tokens": 3939.1,
+      "avg_calls": 2.2,
+      "vs_Turn1_Initial": {
+        "rescues_0to1": 2,
+        "regressions_1to0": 1,
+        "net": 1
+      },
+      "vs_NoGuard_3Turn": {
+        "rescues_0to1": 0,
+        "regressions_1to0": 0,
+        "net": 0
+      }
+    },
+    "SA2_Blind1Hop_3Turn": {
+      "solved": 29,
+      "ex_pct": 21.48,
+      "avg_prompt_tokens": 4885.9,
+      "avg_calls": 2.12,
+      "vs_Turn1_Initial": {
+        "rescues_0to1": 10,
+        "regressions_1to0": 1,
+        "net": 9
+      },
+      "vs_NoGuard_3Turn": {
+        "rescues_0to1": 8,
+        "regressions_1to0": 0,
+        "net": 8
+      }
+    },
+    "SA2_DiagExpand_Ours_3Turn": {
+      "solved": 21,
+      "ex_pct": 15.56,
+      "avg_prompt_tokens": 4374.2,
+      "avg_calls": 2.14,
+      "vs_Turn1_Initial": {
+        "rescues_0to1": 3,
+        "regressions_1to0": 2,
+        "net": 1
+      },
+      "vs_NoGuard_3Turn": {
+        "rescues_0to1": 1,
+        "regressions_1to0": 1,
+        "net": 0
+      }
+    }
+  },
+  "DiagExpand_vs_Blind1Hop_Direct": {
+    "wins": 0,
+    "losses": 8,
+    "delta_pp": -5.93,
+    "mcnemar_p": 0.0078125
+  }
+}

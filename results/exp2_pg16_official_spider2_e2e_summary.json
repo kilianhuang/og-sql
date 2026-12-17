@@ -1,0 +1,84 @@
+{
+  "engine": "Isolated PostgreSQL 16 (docker postgres:16-alpine, read-only, 15s statement_timeout)",
+  "model": "azure/openai/gpt-4.1",
+  "n_official_spider2_tasks": 54,
+  "migrated_databases": [
+    "Brazilian_E_Commerce",
+    "chinook",
+    "sqlite-sakila",
+    "bank_sales_trading",
+    "stacking",
+    "log",
+    "city_legislation",
+    "Pagila",
+    "music"
+  ],
+  "cells": {
+    "CHESS_NoGuard": {
+      "solved": 23,
+      "ex_pct": 42.59,
+      "avg_prompt_tokens": 2711.8,
+      "avg_calls": 1.57
+    },
+    "CHESS_PG_OGGuard": {
+      "solved": 22,
+      "ex_pct": 40.74,
+      "avg_prompt_tokens": 3221.3,
+      "avg_calls": 1.78
+    },
+    "OGSlice_NoGuard": {
+      "solved": 25,
+      "ex_pct": 46.3,
+      "avg_prompt_tokens": 4034.4,
+      "avg_calls": 1.59
+    },
+    "OGSlice_PG_OGGuard": {
+      "solved": 26,
+      "ex_pct": 48.15,
+      "avg_prompt_tokens": 3880.9,
+      "avg_calls": 1.56
+    }
+  },
+  "CHESS_Guard_Rescue_Regression_Ledger": {
+    "rescued_ids": [
+      "local032",
+      "local078",
+      "local196",
+      "local198",
+      "local358"
+    ],
+    "regressed_ids": [
+      "local039",
+      "local157",
+      "local167",
+      "local197",
+      "local264",
+      "local301"
+    ],
+    "n_rescued_0to1": 5,
+    "n_regressed_1to0": 6,
+    "net_task_gain": -1,
+    "tasks_with_ast_guard_triggered": 8
+  },
+  "OGSlice_Guard_Rescue_Regression_Ledger": {
+    "rescued_ids": [
+      "local072",
+      "local156",
+      "local196"
+    ],
+    "regressed_ids": [
+      "local300",
+      "local358"
+    ],
+    "n_rescued_0to1": 3,
+    "n_regressed_1to0": 2,
+    "net_task_gain": 1,
+    "tasks_with_ast_guard_triggered": 6
+  },
+  "local029_legitimate_MN_audit": {
+    "CHESS_NoGuard": 1,
+    "CHESS_PG_OGGuard": 1,
+    "OGSlice_NoGuard": 0,
+    "OGSlice_PG_OGGuard": 0
+  }
+}

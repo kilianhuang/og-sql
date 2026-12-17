@@ -1,0 +1,405 @@
+{
+  "Minimal_SQLite_2x3_Witness": {
+    "minimal_db": "1 order ('o1'), 2 order_payments rows, 3 order_items rows (true payment record count = 2)",
+    "case_A_multiplied_detail_join": {
+      "sql": "SELECT COUNT(*) FROM order_payments p JOIN order_items i ON p.order_id = i.order_id WHERE i.price > 20",
+      "raw_count_star_output": 6,
+      "true_payment_records": 2,
+      "fanned_tables_F_S": [
+        "order_items",
+        "order_payments"
+      ],
+      "safe_tables": [],
+      "naive_text_gate_releases": true,
+      "FS_grounded_gate_releases": false,
+      "verdict": "BLOCKED (`order_payments` in F_S!) -> prevents 6 vs 2 sibling-fanout error!"
+    },
+    "case_B_safe_1N_detail_join": {
+      "sql": "SELECT COUNT(*) FROM orders o JOIN order_payments p ON o.order_id = p.order_id WHERE o.status = 'delivered'",
+      "raw_count_star_output": 2,
+      "true_payment_records": 2,
+      "fanned_tables_F_S": [
+        "orders"
+      ],
+      "safe_tables": [
+        "order_payments"
+      ],
+      "FS_grounded_gate_releases": true,
+      "verdict": "RELEASED (`order_payments` NOT in F_S = {'orders'}!) -> 0 extra tokens, exact answer 2!"
+    }
+  },
+  "EHRSQL2024_100_Complete_Ledger": {
+    "n_total": 100,
+    "strata": {
+      "OVERALL": {
+        "n": 100,
+        "Turn1_Solved": 19,
+        "tasks_triggering_repair_warning": 36,
+        "tasks_triggering_explicit_join_ast_warning": 0,
+        "note_on_triggers": "gpt-4.1 predominantly emits `WHERE hadm_id IN (SELECT ...)` semi-joins on MIMIC-IV rather than flat `JOIN`s, so repair triggers are 0-row/column warnings (`calls > 1`) rather than flat-join AST fanout.",
+        "arms": {
+          "NoGuard": {
+            "solved": 22,
+            "ex_pct": 22.0,
+            "avg_ptok": 1531.3,
+            "avg_calls": 1.64,
+            "vs_Turn1_rescues_regressions": "+3 / -0",
+            "vs_NoGuard_rescues_regressions": "+0 / -0"
+          },
+          "StaticGuard": {
+            "solved": 23,
+            "ex_pct": 23.0,
+            "avg_ptok": 1522.9,
+            "avg_calls": 1.64,
+            "vs_Turn1_rescues_regressions": "+4 / -0",
+            "vs_NoGuard_rescues_regressions": "+1 / -0"
+          },
+          "Blind1Hop": {
+            "solved": 25,
+            "ex_pct": 25.0,
+            "avg_ptok": 2343.9,
+            "avg_calls": 1.42,
+            "vs_Turn1_rescues_regressions": "+6 / -0",
+            "vs_NoGuard_rescues_regressions": "+4 / -1"
+          },
+          "DiagExpand": {
+            "solved": 23,
+            "ex_pct": 23.0,
+            "avg_ptok": 1782.3,
+            "avg_calls": 1.63,
+            "vs_Turn1_rescues_regressions": "+4 / -0",
+            "vs_NoGuard_rescues_regressions": "+2 / -1"
+          }
+        }
+      },
+      "ENTITY_DISTINCT": {
+        "n": 50,
+        "Turn1_Solved": 14,
+        "tasks_triggering_repair_warning": 11,
+        "tasks_triggering_explicit_join_ast_warning": 0,
+        "note_on_triggers": "gpt-4.1 predominantly emits `WHERE hadm_id IN (SELECT ...)` semi-joins on MIMIC-IV rather than flat `JOIN`s, so repair triggers are 0-row/column warnings (`calls > 1`) rather than flat-join AST fanout.",
+        "arms": {
+          "NoGuard": {
+            "solved": 17,
+            "ex_pct": 34.0,
+            "avg_ptok": 1117.8,
+            "avg_calls": 1.3,
+            "vs_Turn1_rescues_regressions": "+3 / -0",
+            "vs_NoGuard_rescues_regressions": "+0 / -0"
+          },
+          "StaticGuard": {
+            "solved": 18,
+            "ex_pct": 36.0,
+            "avg_ptok": 1136.7,
+            "avg_calls": 1.32,
+            "vs_Turn1_rescues_regressions": "+4 / -0",
+            "vs_NoGuard_rescues_regressions": "+1 / -0"
+          },
+          "Blind1Hop": {
+            "solved": 20,
+            "ex_pct": 40.0,
+            "avg_ptok": 1596.8,
+            "avg_calls": 1.22,
+            "vs_Turn1_rescues_regressions": "+6 / -0",
+            "vs_NoGuard_rescues_regressions": "+4 / -1"
+          },
+          "DiagExpand": {
+            "solved": 18,
+            "ex_pct": 36.0,
+            "avg_ptok": 1343.5,
+            "avg_calls": 1.36,
+            "vs_Turn1_rescues_regressions": "+4 / -0",
+            "vs_NoGuard_rescues_regressions": "+2 / -1"
+          }
+        }
+      },
+      "DETAIL_MULTIPLICITY": {
+        "n": 50,
+        "Turn1_Solved": 5,
+        "tasks_triggering_repair_warning": 25,
+        "tasks_triggering_explicit_join_ast_warning": 0,
+        "note_on_triggers": "gpt-4.1 predominantly emits `WHERE hadm_id IN (SELECT ...)` semi-joins on MIMIC-IV rather than flat `JOIN`s, so repair triggers are 0-row/column warnings (`calls > 1`) rather than flat-join AST fanout.",
+        "arms": {
+          "NoGuard": {
+            "solved": 5,
+            "ex_pct": 10.0,
+            "avg_ptok": 1944.8,
+            "avg_calls": 1.98,
+            "vs_Turn1_rescues_regressions": "+0 / -0",
+            "vs_NoGuard_rescues_regressions": "+0 / -0"
+          },
+          "StaticGuard": {
+            "solved": 5,
+            "ex_pct": 10.0,
+            "avg_ptok": 1909.2,
+            "avg_calls": 1.96,
+            "vs_Turn1_rescues_regressions": "+0 / -0",
+            "vs_NoGuard_rescues_regressions": "+0 / -0"
+          },
+          "Blind1Hop": {
+            "solved": 5,
+            "ex_pct": 10.0,
+            "avg_ptok": 3090.9,
+            "avg_calls": 1.62,
+            "vs_Turn1_rescues_regressions": "+0 / -0",
+            "vs_NoGuard_rescues_regressions": "+0 / -0"
+          },
+          "DiagExpand": {
+            "solved": 5,
+            "ex_pct": 10.0,
+            "avg_ptok": 2221.2,
+            "avg_calls": 1.9,
+            "vs_Turn1_rescues_regressions": "+0 / -0",
+            "vs_NoGuard_rescues_regressions": "+0 / -0"
+          }
+        }
+      }
+    }
+  },
+  "GrainBoundary_120_3Regime_Blind_Evaluation": {
+    "OVERALL_120": {
+      "n": 120,
+      "Turn1_Passed": 93,
+      "arms": {
+        "NoGuard": {
+          "solved": 101,
+          "ex_pct": 84.17,
+          "avg_ptok": 183.0,
+          "avg_calls": 1.07,
+          "tasks_warned": 43,
+          "tasks_released_without_rewrite": 0,
+          "vs_NoGuard": {
+            "rescues_0to1": 0,
+            "regressions_1to0": 0,
+            "net": 0
+          }
+        },
+        "NaiveTextAllow": {
+          "solved": 109,
+          "ex_pct": 90.83,
+          "avg_ptok": 390.4,
+          "avg_calls": 1.29,
+          "tasks_warned": 43,
+          "tasks_released_without_rewrite": 23,
+          "vs_NoGuard": {
+            "rescues_0to1": 8,
+            "regressions_1to0": 0,
+            "net": 8
+          }
+        },
+        "Blind1Hop": {
+          "solved": 110,
+          "ex_pct": 91.67,
+          "avg_ptok": 1313.0,
+          "avg_calls": 1.57,
+          "tasks_warned": 45,
+          "tasks_released_without_rewrite": 0,
+          "vs_NoGuard": {
+            "rescues_0to1": 11,
+            "regressions_1to0": 2,
+            "net": 9
+          }
+        },
+        "FSGrounded_Ours": {
+          "solved": 109,
+          "ex_pct": 90.83,
+          "avg_ptok": 390.4,
+          "avg_calls": 1.29,
+          "tasks_warned": 43,
+          "tasks_released_without_rewrite": 23,
+          "vs_NoGuard": {
+            "rescues_0to1": 8,
+            "regressions_1to0": 0,
+            "net": 8
+          }
+        }
+      }
+    },
+    "Regime1_ENTITY_DEDUP_40": {
+      "n": 40,
+      "Turn1_Passed": 27,
+      "arms": {
+        "NoGuard": {
+          "solved": 27,
+          "ex_pct": 67.5,
+          "avg_ptok": 155.1,
+          "avg_calls": 1.0,
+          "tasks_warned": 3,
+          "tasks_released_without_rewrite": 0,
+          "vs_NoGuard": {
+            "rescues_0to1": 0,
+            "regressions_1to0": 0,
+            "net": 0
+          }
+        },
+        "NaiveTextAllow": {
+          "solved": 31,
+          "ex_pct": 77.5,
+          "avg_ptok": 306.1,
+          "avg_calls": 1.2,
+          "tasks_warned": 3,
+          "tasks_released_without_rewrite": 0,
+          "vs_NoGuard": {
+            "rescues_0to1": 4,
+            "regressions_1to0": 0,
+            "net": 4
+          }
+        },
+        "Blind1Hop": {
+          "solved": 32,
+          "ex_pct": 80.0,
+          "avg_ptok": 599.5,
+          "avg_calls": 1.2,
+          "tasks_warned": 3,
+          "tasks_released_without_rewrite": 0,
+          "vs_NoGuard": {
+            "rescues_0to1": 5,
+            "regressions_1to0": 0,
+            "net": 5
+          }
+        },
+        "FSGrounded_Ours": {
+          "solved": 31,
+          "ex_pct": 77.5,
+          "avg_ptok": 306.1,
+          "avg_calls": 1.2,
+          "tasks_warned": 3,
+          "tasks_released_without_rewrite": 0,
+          "vs_NoGuard": {
+            "rescues_0to1": 4,
+            "regressions_1to0": 0,
+            "net": 4
+          }
+        }
+      }
+    },
+    "Regime2_SAFE_1N_DETAIL_40": {
+      "n": 40,
+      "Turn1_Passed": 34,
+      "arms": {
+        "NoGuard": {
+          "solved": 34,
+          "ex_pct": 85.0,
+          "avg_ptok": 158.1,
+          "avg_calls": 1.0,
+          "tasks_warned": 40,
+          "tasks_released_without_rewrite": 0,
+          "vs_NoGuard": {
+            "rescues_0to1": 0,
+            "regressions_1to0": 0,
+            "net": 0
+          }
+        },
+        "NaiveTextAllow": {
+          "solved": 38,
+          "ex_pct": 95.0,
+          "avg_ptok": 505.7,
+          "avg_calls": 1.48,
+          "tasks_warned": 40,
+          "tasks_released_without_rewrite": 23,
+          "vs_NoGuard": {
+            "rescues_0to1": 4,
+            "regressions_1to0": 0,
+            "net": 4
+          }
+        },
+        "Blind1Hop": {
+          "solved": 40,
+          "ex_pct": 100.0,
+          "avg_ptok": 2721.8,
+          "avg_calls": 2.25,
+          "tasks_warned": 40,
+          "tasks_released_without_rewrite": 0,
+          "vs_NoGuard": {
+            "rescues_0to1": 6,
+            "regressions_1to0": 0,
+            "net": 6
+          }
+        },
+        "FSGrounded_Ours": {
+          "solved": 38,
+          "ex_pct": 95.0,
+          "avg_ptok": 505.7,
+          "avg_calls": 1.48,
+          "tasks_warned": 40,
+          "tasks_released_without_rewrite": 23,
+          "vs_NoGuard": {
+            "rescues_0to1": 4,
+            "regressions_1to0": 0,
+            "net": 4
+          }
+        }
+      }
+    },
+    "Regime3_MULTIPLIED_DETAIL_40": {
+      "n": 40,
+      "Turn1_Passed": 32,
+      "arms": {
+        "NoGuard": {
+          "solved": 40,
+          "ex_pct": 100.0,
+          "avg_ptok": 235.9,
+          "avg_calls": 1.2,
+          "tasks_warned": 0,
+          "tasks_released_without_rewrite": 0,
+          "vs_NoGuard": {
+            "rescues_0to1": 0,
+            "regressions_1to0": 0,
+            "net": 0
+          }
+        },
+        "NaiveTextAllow": {
+          "solved": 40,
+          "ex_pct": 100.0,
+          "avg_ptok": 359.6,
+          "avg_calls": 1.2,
+          "tasks_warned": 0,
+          "tasks_released_without_rewrite": 0,
+          "vs_NoGuard": {
+            "rescues_0to1": 0,
+            "regressions_1to0": 0,
+            "net": 0
+          }
+        },
+        "Blind1Hop": {
+          "solved": 38,
+          "ex_pct": 95.0,
+          "avg_ptok": 617.8,
+          "avg_calls": 1.25,
+          "tasks_warned": 2,
+          "tasks_released_without_rewrite": 0,
+          "vs_NoGuard": {
+            "rescues_0to1": 0,
+            "regressions_1to0": 2,
+            "net": -2
+          }
+        },
+        "FSGrounded_Ours": {
+          "solved": 40,
+          "ex_pct": 100.0,
+          "avg_ptok": 359.6,
+          "avg_calls": 1.2,
+          "tasks_warned": 0,
+          "tasks_released_without_rewrite": 0,
+          "vs_NoGuard": {
+            "rescues_0to1": 0,
+            "regressions_1to0": 0,
+            "net": 0
+          }
+        }
+      }
+    },
+    "FSGrounded_vs_NaiveTextAllow": {
+      "wins": 0,
+      "losses": 0,
+      "delta_pp": 0.0,
+      "mcnemar_p": 1.0
+    },
+    "FSGrounded_vs_Blind1Hop": {
+      "wins": 2,
+      "losses": 3,
+      "delta_pp": -0.83,
+      "mcnemar_p": 1.0
+    }
+  }
+}
