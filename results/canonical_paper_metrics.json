@@ -573,7 +573,7 @@
   "Table12_HeldOut_BIRD180_Unfiltered_9DB_ZeroOverlap": {
     "n_total": 180,
     "n_strictly_disjoint_dbs": 9,
-    "explicit_join_keyword_count": 108,
+    "explicit_join_keyword_count": 134,
     "strata_counts": {
       "UNWARNED": 121,
       "STRATUM_F": 48,

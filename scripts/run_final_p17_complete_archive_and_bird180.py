@@ -58,6 +58,7 @@ def eval_bird_set_and_bag(db_path: Path, pred_sql: str, gold_sql: str) -> tuple[
     def _run(sq: str) -> tuple[bool, list[tuple[Any, ...]]]:
         try:
             conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=25.0)
+            conn.execute("PRAGMA temp_store=MEMORY")
             t0 = time.monotonic()
             conn.set_progress_handler(lambda: 1 if (time.monotonic() - t0) > 22.0 else 0, 25000)
             rows = conn.execute(sq).fetchall()
