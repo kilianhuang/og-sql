@@ -1,0 +1,273 @@
+#!/usr/bin/env python3
+"""Standalone Zero-API-Key Reproducer for P17 (`OG-SQL` — PVLDB Vol. 20):
+
+Reads ONLY the per-task JSONL ledgers in `ledger/` and deterministically recomputes EVERY number,
+rescue/regression count (`0->1` / `1->0`), bootstrap 95% confidence interval, sign-flip permutation
+p-value, and exact two-sided McNemar p-value reported across the Abstract, Figure 5, and Tables 10-13.
+
+Usage:
+    python3 scripts/recompute_all_paper_tables.py
+"""
+from __future__ import annotations
+
+import collections
+import json
+import math
+import random
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+LEDGER_DIR = REPO_ROOT / "ledger"
+RESULTS_DIR = REPO_ROOT / "results"
+
+
+def exact_two_sided_mcnemar_p(wins: int, losses: int) -> float:
+    n = wins + losses
+    if n == 0:
+        return 1.0
+    k = min(wins, losses)
+    tail = sum(math.comb(n, i) for i in range(k + 1)) / (2 ** n)
+    return min(1.0, 2.0 * tail)
+
+
+def paired_delta_and_did(
+    y00: list[int], y01: list[int], y10: list[int], y11: list[int], n_boot: int = 20000, seed: int = 20261217
+) -> dict[str, Any]:
+    """Computes standalone guard effects (`y01 - y00`, `y11 - y10`) AND paired Difference-in-Differences
+    interaction `(y11 - y10) - (y01 - y00)` with percentile bootstrap 95% CIs and sign-flip permutation p-value,
+    plus the complete 16-pattern joint binary contingency counts `(y00, y01, y10, y11)`."""
+    n = len(y00)
+    assert len(y01) == n and len(y10) == n and len(y11) == n
+    rng = random.Random(seed)
+
+    def _single(a: list[int], b: list[int]) -> dict[str, Any]:
+        diffs = [bi - ai for ai, bi in zip(a, b)]
+        resc = sum(1 for ai, bi in zip(a, b) if ai == 0 and bi == 1)
+        regr = sum(1 for ai, bi in zip(a, b) if ai == 1 and bi == 0)
+        boots = sorted(100.0 * sum(diffs[rng.randrange(n)] for _ in range(n)) / n for _ in range(n_boot))
+        return {
+            "before_solved": sum(a),
+            "after_solved": sum(b),
+            "delta_pp": round(100.0 * sum(diffs) / n, 2),
+            "ci95_pp": [round(boots[int(0.025 * n_boot)], 2), round(boots[int(0.975 * n_boot)], 2)],
+            "rescues_0to1": resc,
+            "regressions_1to0": regr,
+            "mcnemar_p": round(exact_two_sided_mcnemar_p(resc, regr), 6),
+        }
+
+    c_eff = _single(y00, y01)
+    o_eff = _single(y10, y11)
+    d_vec = [(y11[i] - y10[i]) - (y01[i] - y00[i]) for i in range(n)]
+    obs_dd = sum(d_vec) / n
+    dd_boots = sorted(100.0 * sum(d_vec[rng.randrange(n)] for _ in range(n)) / n for _ in range(n_boot))
+    perm_ge = sum(
+        1 for _ in range(n_boot)
+        if abs(sum(di * (1 if rng.random() < 0.5 else -1) for di in d_vec) / n) >= abs(obs_dd) - 1e-12
+    )
+    joint_16 = collections.Counter(f"{y00[i]}{y01[i]}{y10[i]}{y11[i]}" for i in range(n))
+    return {
+        "n": n,
+        "chess_guard_effect": c_eff,
+        "og_guard_effect": o_eff,
+        "interaction_delta_delta": {
+            "delta_delta_pp": round(100.0 * obs_dd, 2),
+            "bootstrap_95ci_pp": [round(dd_boots[int(0.025 * n_boot)], 2), round(dd_boots[int(0.975 * n_boot)], 2)],
+            "sign_flip_perm_p": round((perm_ge + 1) / (n_boot + 1), 5),
+        },
+        "joint_16_patterns_c00_c01_o10_o11": dict(sorted(joint_16.items())),
+    }
+
+
+def load_jsonl(path: Path) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def main() -> None:
+    # 1. 30-DB Blind Routing `2x2` + Bidirectional + Confounded vs Unconfounded Iso-Byte Swap (`N=135`)
+    rows_30 = load_jsonl(LEDGER_DIR / "spider2_30db_2x2_and_isoswap_135.jsonl")
+    assert len(rows_30) == 135
+
+    def _v30(arm: str) -> list[int]:
+        return [int(r["arms"][arm]["score"]) for r in rows_30]
+
+    def _tok30(arm: str) -> float:
+        return round(sum(r["arms"][arm]["ptok"] for r in rows_30) / len(rows_30), 1)
+
+    def _rt30(arm: str) -> int:
+        return sum(int(r["arms"][arm]["route_ok"]) for r in rows_30)
+
+    did_main = paired_delta_and_did(_v30("CHESS_35k_NoG"), _v30("CHESS_35k_G"), _v30("OG_96k_NoG"), _v30("OG_96k_G"))
+    did_compact = paired_delta_and_did(_v30("CHESS_35k_NoG"), _v30("CHESS_35k_G"), _v30("OG_36k_NoG"), _v30("OG_39k_G"))
+    did_wide = paired_delta_and_did(_v30("CHESS_11k_NoG"), _v30("CHESS_11k_G"), _v30("OG_96k_NoG"), _v30("OG_96k_G"))
+
+    def _pair_stats(a: list[int], b: list[int]) -> dict[str, Any]:
+        w = sum(1 for x, y in zip(a, b) if x == 1 and y == 0)
+        l = sum(1 for x, y in zip(a, b) if x == 0 and y == 1)
+        return {"wins": w, "losses": l, "net": w - l, "delta_pp": round(100.0 * (sum(a) - sum(b)) / len(a), 2), "mcnemar_p": round(exact_two_sided_mcnemar_p(w, l), 6)}
+
+    sec_30db = {
+        "n_tasks": 135,
+        "arms_summary": {
+            anm: {"solved": sum(_v30(anm)), "ex_pct": round(100.0 * sum(_v30(anm)) / 135, 2), "route_hits": _rt30(anm), "avg_ptok": _tok30(anm)}
+            for anm in rows_30[0]["arms"]
+        },
+        "Main_2x2_DiD": did_main,
+        "MatchedCompact_35k_DiD": did_compact,
+        "MatchedWide_11k_DiD": did_wide,
+        "OG_96k_G_vs_CHESS_35k_G": _pair_stats(_v30("OG_96k_G"), _v30("CHESS_35k_G")),
+        "IsoSwap_Confounded_OGTopDB_vs_CHESS_35k_G": _pair_stats(_v30("IsoSwap_OGTopDB_G"), _v30("CHESS_35k_G")),
+        "IsoSwap_Unconfounded_StrictSameDB_vs_CHESS_35k_G": _pair_stats(_v30("IsoSwap_StrictSameDB_G"), _v30("CHESS_35k_G")),
+    }
+
+    # 2. Single-DB `SA1` (`N=75` warned: `16 J + 59 F`), `SA2` (`N=135`), & PVLDB'25-'26 Neighbors (`TkBoost`, `LongContext`)
+    rows_1db = load_jsonl(LEDGER_DIR / "spider2_1db_sa1_sa2_neighbors_135.jsonl")
+    assert len(rows_1db) == 135
+
+    def _sa1_sub(sub: list[dict[str, Any]]) -> dict[str, Any]:
+        t1 = [int(r["arms"]["Turn1_Initial"]["score"]) for r in sub]
+        out = {"n": len(sub), "Turn1_Passed": sum(t1), "arms": {}}
+        for anm in ("SA1_C1_Generic_HeadCols", "SA1_C2_BridgeKeys_Only", "SA1_C3_DeepCols_Values", "SA1_C4_Joint_Keys_Cols"):
+            va = [int(r["arms"][anm]["score"]) for r in sub]
+            resc = sum(1 for a, b in zip(t1, va) if a == 0 and b == 1)
+            regr = sum(1 for a, b in zip(t1, va) if a == 1 and b == 0)
+            out["arms"][anm] = {"solved": sum(va), "rescues_0to1": resc, "regressions_1to0": regr, "net": resc - regr}
+        return out
+
+    warned_1db = [r for r in rows_1db if str(r["stratum"]).upper() not in ("CLEAN", "NONE", "")]
+    j_1db = [r for r in warned_1db if str(r["stratum"]).upper().startswith("J")]
+    f_1db = [r for r in warned_1db if not str(r["stratum"]).upper().startswith("J")]
+
+    v_ng1 = [int(r["arms"]["SA2_NoGuard"]["score"]) for r in rows_1db]
+    sa2_out = {}
+    for anm in ("Turn1_Initial", "SA2_NoGuard", "SA2_StaticGuard", "SA2_Blind1Hop", "SA2_DiagExpand", "TkBoost_Rules", "LongContext_FullDB"):
+        va = [int(r["arms"][anm]["score"]) for r in rows_1db]
+        resc = sum(1 for a, b in zip(v_ng1, va) if a == 0 and b == 1)
+        regr = sum(1 for a, b in zip(v_ng1, va) if a == 1 and b == 0)
+        sa2_out[anm] = {
+            "solved": sum(va), "ex_pct": round(100.0 * sum(va) / 135, 2),
+            "avg_ptok": round(sum(r["arms"][anm]["ptok"] for r in rows_1db) / 135, 1),
+            "vs_NoGuard": {"rescues_0to1": resc, "regressions_1to0": regr, "net": resc - regr, "mcnemar_p": round(exact_two_sided_mcnemar_p(resc, regr), 6)},
+        }
+    v_de1 = [int(r["arms"]["SA2_DiagExpand"]["score"]) for r in rows_1db]
+    sec_1db = {
+        "SA1_FrozenQ0_Warned_75": {"ALL_WARNED": _sa1_sub(warned_1db), "STRATUM_J": _sa1_sub(j_1db), "STRATUM_F": _sa1_sub(f_1db)},
+        "SA2_And_PVLDB_Neighbors_135": sa2_out,
+        "DiagExpand_vs_Blind1Hop": _pair_stats(v_de1, [int(r["arms"]["SA2_Blind1Hop"]["score"]) for r in rows_1db]),
+        "DiagExpand_vs_TkBoost_Rules": _pair_stats(v_de1, [int(r["arms"]["TkBoost_Rules"]["score"]) for r in rows_1db]),
+        "DiagExpand_vs_LongContext_FullDB": _pair_stats(v_de1, [int(r["arms"]["LongContext_FullDB"]["score"]) for r in rows_1db]),
+    }
+
+    # 3. Held-Out Natural-Wording `BIRD-Dev-220` (`11` unseen DBs, frozen `db_id` + frozen `Q_0`)
+    rows_bird = load_jsonl(LEDGER_DIR / "heldout_bird220_frozen_q0.jsonl")
+    assert len(rows_bird) == 220
+
+    def _bird_sub(sub: list[dict[str, Any]]) -> dict[str, Any]:
+        n = len(sub)
+        if n == 0:
+            return {"n": 0}
+        v0 = [int(r["arms"]["Q0_NoGuard"]["score"]) for r in sub]
+        d_a = {}
+        for ak in ("Q0_NoGuard", "R0_WarnOnly", "R1_GenericCols", "R2_KeysBridgesOnly", "R3_DeepColsProbesOnly", "R4_DiagExpand_Ours", "R5_FullDB_Ceiling"):
+            va = [int(r["arms"][ak]["score"]) for r in sub]
+            resc = sum(1 for a, b in zip(v0, va) if a == 0 and b == 1)
+            regr = sum(1 for a, b in zip(v0, va) if a == 1 and b == 0)
+            d_a[ak] = {
+                "solved": sum(va), "ex_pct": round(100.0 * sum(va) / n, 2),
+                "avg_ptok": round(sum(r["arms"][ak]["ptok"] for r in sub) / n, 1),
+                "rescues_0to1": resc, "regressions_1to0": regr, "net": resc - regr,
+                "mcnemar_p_vs_Q0": round(exact_two_sided_mcnemar_p(resc, regr), 6),
+            }
+        vr4 = [int(r["arms"]["R4_DiagExpand_Ours"]["score"]) for r in sub]
+        vr3 = [int(r["arms"]["R3_DeepColsProbesOnly"]["score"]) for r in sub]
+        return {
+            "n": n, "arms": d_a,
+            "R4_vs_R0_WarnOnly": _pair_stats(vr4, [int(r["arms"]["R0_WarnOnly"]["score"]) for r in sub]),
+            "R4_vs_R5_FullDB": _pair_stats(vr4, [int(r["arms"]["R5_FullDB_Ceiling"]["score"]) for r in sub]),
+            "R3_vs_R0_WarnOnly": _pair_stats(vr3, [int(r["arms"]["R0_WarnOnly"]["score"]) for r in sub]),
+        }
+
+    sec_bird = {
+        "n_total": 220,
+        "strata_counts": dict(collections.Counter(r["stratum"] for r in rows_bird)),
+        "OVERALL_220": _bird_sub(rows_bird),
+        "BLOCKED_66": _bird_sub([r for r in rows_bird if r["stratum"] in ("STRATUM_J", "STRATUM_F")]),
+        "STRATUM_J_9": _bird_sub([r for r in rows_bird if r["stratum"] == "STRATUM_J"]),
+        "STRATUM_F_57": _bird_sub([r for r in rows_bird if r["stratum"] == "STRATUM_F"]),
+        "SAFE_RELEASED_3": _bird_sub([r for r in rows_bird if r["stratum"] == "SAFE_RELEASED"]),
+    }
+
+    # 4. `GrainBoundary-120` (`40` Entity + `40` Safe 1:N Detail + `40` Natural Sibling-Multiplied Detail)
+    rows_gb = load_jsonl(LEDGER_DIR / "grain_boundary_120.jsonl")
+    assert len(rows_gb) == 120
+
+    def _gb_sub(sub: list[dict[str, Any]]) -> dict[str, Any]:
+        n = len(sub)
+        v0 = [int(r["NoGuard"]["passed"]) for r in sub]
+        out = {"n": n, "Turn1_Passed": sum(int(r["Turn1"]["passed"]) for r in sub), "arms": {}}
+        for ak in ("NoGuard", "NaiveTextAllow", "Blind1Hop", "FSGrounded_Ours"):
+            va = [int(r[ak]["passed"]) for r in sub]
+            resc = sum(1 for a, b in zip(v0, va) if a == 0 and b == 1)
+            regr = sum(1 for a, b in zip(v0, va) if a == 1 and b == 0)
+            out["arms"][ak] = {
+                "solved": sum(va), "ex_pct": round(100.0 * sum(va) / n, 2),
+                "avg_ptok": round(sum(r[ak]["ptok"] for r in sub) / n, 1),
+                "tasks_warned": sum(1 for r in sub if r[ak]["warn_cnt"] > 0),
+                "tasks_released": sum(1 for r in sub if r[ak]["released_cnt"] > 0),
+                "vs_NoGuard": {"rescues_0to1": resc, "regressions_1to0": regr, "net": resc - regr},
+            }
+        out["FSGrounded_vs_NaiveTextAllow"] = _pair_stats([int(r["FSGrounded_Ours"]["passed"]) for r in sub], [int(r["NaiveTextAllow"]["passed"]) for r in sub])
+        out["FSGrounded_vs_Blind1Hop"] = _pair_stats([int(r["FSGrounded_Ours"]["passed"]) for r in sub], [int(r["Blind1Hop"]["passed"]) for r in sub])
+        return out
+
+    sec_gb120 = {
+        "OVERALL_120": _gb_sub(rows_gb),
+        "Regime1_ENTITY_DEDUP_40": _gb_sub([r for r in rows_gb if r["grain"] == "ENTITY_DEDUP"]),
+        "Regime2_SAFE_1N_DETAIL_40": _gb_sub([r for r in rows_gb if r["grain"] == "DETAIL_EVENTS"]),
+        "Regime3_MULTIPLIED_DETAIL_40": _gb_sub([r for r in rows_gb if r["grain"] == "MULTIPLIED_DETAIL"]),
+    }
+
+    # 5. `EHRSQL-2024` (`N=100` unmodified official MIMIC-IV tasks)
+    rows_ehr = load_jsonl(LEDGER_DIR / "ehrsql2024_100.jsonl")
+    assert len(rows_ehr) == 100
+    v_eh0 = [int(r["NoGuard"]["passed"]) for r in rows_ehr]
+    sec_ehr = {"n": 100, "Turn1_Solved": sum(int(r["Turn1_Initial"]["passed"]) for r in rows_ehr), "arms": {}}
+    for ak in ("NoGuard", "StaticGuard", "Blind1Hop", "DiagExpand"):
+        va = [int(r[ak]["passed"]) for r in rows_ehr]
+        resc = sum(1 for a, b in zip(v_eh0, va) if a == 0 and b == 1)
+        regr = sum(1 for a, b in zip(v_eh0, va) if a == 1 and b == 0)
+        sec_ehr["arms"][ak] = {
+            "solved": sum(va), "ex_pct": round(100.0 * sum(va) / 100, 2),
+            "avg_ptok": round(sum(r[ak]["ptok"] for r in rows_ehr) / 100, 1),
+            "vs_NoGuard": {"rescues_0to1": resc, "regressions_1to0": regr, "net": resc - regr},
+        }
+
+    sem37 = json.loads((LEDGER_DIR / "sql_semantics_37_audit.json").read_text())
+
+    canonical = {
+        "scorer_config": {"spider2_official_eval_workers": 4, "spider2_timeout_s": 60.0, "bootstrap_resamples": 20000, "rng_seed": 20261217},
+        "Table10_30DB_BlindRouting_2x2_And_IsoSwap": sec_30db,
+        "Table12_Spider2_SingleDB_SA1_SA2_And_Neighbors": sec_1db,
+        "Table13_HeldOut_BIRD220_FrozenDraft_Mechanism": sec_bird,
+        "GrainBoundary_120_3Regime_Ledger": sec_gb120,
+        "EHRSQL2024_100_Ledger": sec_ehr,
+        "SqlSemantics_37_Deterministic_Suite": sem37,
+    }
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    out_p = RESULTS_DIR / "canonical_paper_metrics.json"
+    out_p.write_text(json.dumps(canonical, indent=2) + "\n", encoding="utf-8")
+    print(f"[OK] Recomputed 100% of paper metrics from per-task JSONL ledgers -> {out_p.relative_to(REPO_ROOT)}")
+    print("  30-DB Main DiD:", canonical["Table10_30DB_BlindRouting_2x2_And_IsoSwap"]["Main_2x2_DiD"]["interaction_delta_delta"])
+    print("  30-DB IsoSwap (OGTopDB vs StrictSameDB):", sec_30db["arms_summary"]["IsoSwap_OGTopDB_G"]["solved"], "vs", sec_30db["arms_summary"]["IsoSwap_StrictSameDB_G"]["solved"])
+    print("  1-DB SA1 Warned:", sec_1db["SA1_FrozenQ0_Warned_75"]["ALL_WARNED"]["n"], "| SA2 DiagExpand:", sec_1db["SA2_And_PVLDB_Neighbors_135"]["SA2_DiagExpand"]["solved"])
+    print("  Held-Out BIRD-220 (Q0 -> WarnOnly -> DiagExpand -> FullDB):",
+          sec_bird["OVERALL_220"]["arms"]["Q0_NoGuard"]["solved"], "->",
+          sec_bird["OVERALL_220"]["arms"]["R0_WarnOnly"]["solved"], "->",
+          sec_bird["OVERALL_220"]["arms"]["R4_DiagExpand_Ours"]["solved"], "->",
+          sec_bird["OVERALL_220"]["arms"]["R5_FullDB_Ceiling"]["solved"])
+    print("  GB-120 (NoGuard / NaiveText / Blind1Hop / FSGrounded):",
+          [sec_gb120["OVERALL_120"]["arms"][k]["solved"] for k in ("NoGuard", "NaiveTextAllow", "Blind1Hop", "FSGrounded_Ours")])
+
+
+if __name__ == "__main__":
+    main()

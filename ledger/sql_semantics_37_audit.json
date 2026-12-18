@@ -1,0 +1,34 @@
+{
+  "total_cases": 37,
+  "passed_cases": 37,
+  "by_family": {
+    "F1_1N_ParentVsChild": {
+      "total": 5,
+      "passed": 5
+    },
+    "F2_SiblingChasm": {
+      "total": 5,
+      "passed": 5
+    },
+    "F3_MN_vs_PairCount": {
+      "total": 5,
+      "passed": 5
+    },
+    "F4_CompositeKey": {
+      "total": 5,
+      "passed": 5
+    },
+    "F5_LeftJoinNull": {
+      "total": 7,
+      "passed": 7
+    },
+    "F6_CTE_UnionKey": {
+      "total": 5,
+      "passed": 5
+    },
+    "F7_AmbiguousTarget": {
+      "total": 5,
+      "passed": 5
+    }
+  }
+}
