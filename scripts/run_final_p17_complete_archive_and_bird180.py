@@ -54,20 +54,7 @@ OVERLAPPING_BIRD_DBS = {"european_football_2", "formula_1"}
 
 
 def eval_bird_set_and_bag(db_path: Path, pred_sql: str, gold_sql: str) -> tuple[int, int]:
-    """Computes BOTH Official BIRD `set(pred_res) == set(gold_res)` EX AND Bag `Counter` EX."""
-    def _norm(v: Any) -> Any:
-        if v is None:
-            return ("N", "")
-        if isinstance(v, (int, float)):
-            if math.isnan(v) or math.isinf(v):
-                return ("F", str(v))
-            return ("F", round(float(v), 5))
-        s = str(v).strip()
-        try:
-            return ("F", round(float(s), 5))
-        except Exception:
-            return ("S", s)
-
+    """Computes Official BIRD raw `set(pred_rows) == set(gold_rows)` EX alongside raw Bag `Counter` EX."""
     def _run(sq: str) -> tuple[bool, list[tuple[Any, ...]]]:
         try:
             conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=25.0)
@@ -75,7 +62,7 @@ def eval_bird_set_and_bag(db_path: Path, pred_sql: str, gold_sql: str) -> tuple[
             conn.set_progress_handler(lambda: 1 if (time.monotonic() - t0) > 22.0 else 0, 25000)
             rows = conn.execute(sq).fetchall()
             conn.close()
-            return True, [tuple(_norm(x) for x in r) for r in rows]
+            return True, rows
         except Exception:
             return False, []
 

@@ -104,10 +104,25 @@ def main() -> None:
     def _pair_stats(a: list[int], b: list[int]) -> dict[str, Any]:
         w = sum(1 for x, y in zip(a, b) if x == 1 and y == 0)
         l = sum(1 for x, y in zip(a, b) if x == 0 and y == 1)
-        return {"wins": w, "losses": l, "net": w - l, "delta_pp": round(100.0 * (sum(a) - sum(b)) / len(a), 2), "mcnemar_p": round(exact_two_sided_mcnemar_p(w, l), 6)}
+        return {"wins": w, "losses": l, "net": w - l, "delta_pp": round(100.0 * (sum(a) - sum(b)) / len(a), 2), "mcnemar_p": round(exact_two_sided_mcnemar_p(w, l), 9)}
+
+    mini_arm_names = ["B0_MultiDB_Spider_Agent_Eq3", "B2_MultiDB_AutoOntology_Eq3", "B1_MultiDB_CHESS_Style_Eq3", "B3_MultiDB_ReFoRCE_Style_Eq3", "A4_MultiDB_OG_SQL_Eq3"]
+    mini_v_og = [int(r["mini_30db_arms"]["A4_MultiDB_OG_SQL_Eq3"]["score"]) for r in rows_30]
+    mini_30db_summary = {}
+    for mk in mini_arm_names:
+        mv = [int(r["mini_30db_arms"][mk]["score"]) for r in rows_30]
+        mini_30db_summary[mk] = {
+            "solved": sum(mv),
+            "ex_pct": round(100.0 * sum(mv) / 135, 2),
+            "route_hits": sum(int(r["mini_30db_arms"][mk].get("route_ok", 0)) for r in rows_30),
+            "avg_calls": round(sum(float(r["mini_30db_arms"][mk]["calls"]) for r in rows_30) / 135, 2),
+            "avg_ptok": round(sum(float(r["mini_30db_arms"][mk]["prompt_tokens"]) for r in rows_30) / 135, 1),
+            "OG_vs_this": _pair_stats(mini_v_og, mv),
+        }
 
     sec_30db = {
         "n_tasks": 135,
+        "mini_41_arms_summary": mini_30db_summary,
         "arms_summary": {
             anm: {
                 "solved": sum(_v30(anm)),
@@ -218,7 +233,7 @@ def main() -> None:
     sec_bird180_unfiltered = {
         "n_total": 180,
         "n_strictly_disjoint_dbs": 9,
-        "gold_join_count_in_unfiltered_sample": sum(1 for r in rows_b180 if r.get("has_gold_join")),
+        "explicit_join_keyword_count": sum(1 for r in rows_b180 if r.get("has_gold_join")),
         "strata_counts": dict(collections.Counter(r["stratum"] for r in rows_b180)),
         "OVERALL_180_OfficialSetEX": _bird_sub_mode(rows_b180, "score_set"),
         "OVERALL_180_BagEX": _bird_sub_mode(rows_b180, "score_bag"),
