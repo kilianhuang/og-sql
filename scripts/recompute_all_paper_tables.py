@@ -182,7 +182,7 @@ def main() -> None:
 
     v_ng1 = [int(r["arms"]["SA2_NoGuard"]["score"]) for r in rows_1db]
     sa2_out = {}
-    for anm in ("Turn1_Initial", "SA2_NoGuard", "SA2_StaticGuard", "SA2_Blind1Hop", "SA2_DiagExpand", "TkBoost_Rules", "LongContext_FullDB"):
+    for anm in ("Turn1_Initial", "SA2_NoGuard", "SA2_StaticGuard", "SA2_Blind1Hop", "SA2_DiagExpand", "TkBoost_Rules", "LongContext_FullDB", "Adaptive_OG_NoGuard", "Adaptive_OG_DiagExpand"):
         va = [int(r["arms"][anm]["score"]) for r in rows_1db]
         resc = sum(1 for a, b in zip(v_ng1, va) if a == 0 and b == 1)
         regr = sum(1 for a, b in zip(v_ng1, va) if a == 1 and b == 0)
@@ -198,6 +198,8 @@ def main() -> None:
         "DiagExpand_vs_Blind1Hop": _pair_stats(v_de1, [int(r["arms"]["SA2_Blind1Hop"]["score"]) for r in rows_1db]),
         "DiagExpand_vs_TkBoost_Rules": _pair_stats(v_de1, [int(r["arms"]["TkBoost_Rules"]["score"]) for r in rows_1db]),
         "DiagExpand_vs_LongContext_FullDB": _pair_stats(v_de1, [int(r["arms"]["LongContext_FullDB"]["score"]) for r in rows_1db]),
+        "AdaptiveDiagExpand_vs_TkBoost_Rules": _pair_stats([int(r["arms"]["Adaptive_OG_DiagExpand"]["score"]) for r in rows_1db], [int(r["arms"]["TkBoost_Rules"]["score"]) for r in rows_1db]) if "Adaptive_OG_DiagExpand" in rows_1db[0]["arms"] else {},
+        "AdaptiveDiagExpand_vs_LongContext_FullDB": _pair_stats([int(r["arms"]["Adaptive_OG_DiagExpand"]["score"]) for r in rows_1db], [int(r["arms"]["LongContext_FullDB"]["score"]) for r in rows_1db]) if "Adaptive_OG_DiagExpand" in rows_1db[0]["arms"] else {},
     }
 
     # 3A. Unfiltered Zero-Overlap 9-DB `BIRD-Dev-180` (`20` random questions/DB by `question_id` ONLY, Official BIRD `set` EX + `bag` EX!)
@@ -230,6 +232,16 @@ def main() -> None:
             "R3_vs_R0_WarnOnly": _pair_stats(vr3, [int(r["arms"]["R0_WarnOnly"].get(sc_field, r["arms"]["R0_WarnOnly"]["score"])) for r in sub]),
         }
 
+    def _bird_adaptive_mode(sub: list[dict[str, Any]]) -> dict[str, Any]:
+        if not sub or "adaptive_arms" not in sub[0]:
+            return {}
+        n = len(sub)
+        out_ad = {}
+        for ak in ("Ad_Q0_NoGuard", "Ad_WarnOnly", "Ad_DiagExpand", "Standalone_FullDB_2Turn"):
+            va = [int(r["adaptive_arms"][ak]["score_set"]) for r in sub]
+            out_ad[ak] = {"solved": sum(va), "ex_pct": round(100.0 * sum(va) / n, 2), "avg_ptok": round(sum(r["adaptive_arms"][ak]["ptok"] for r in sub) / n, 1)}
+        return out_ad
+
     sec_bird180_unfiltered = {
         "n_total": 180,
         "n_strictly_disjoint_dbs": 9,
@@ -237,6 +249,7 @@ def main() -> None:
         "strata_counts": dict(collections.Counter(r["stratum"] for r in rows_b180)),
         "OVERALL_180_OfficialSetEX": _bird_sub_mode(rows_b180, "score_set"),
         "OVERALL_180_BagEX": _bird_sub_mode(rows_b180, "score_bag"),
+        "ADAPTIVE_SLICE_180_OfficialSetEX": _bird_adaptive_mode(rows_b180),
         "BLOCKED_OfficialSetEX": _bird_sub_mode([r for r in rows_b180 if r["stratum"] in ("STRATUM_J", "STRATUM_F")], "score_set"),
         "SAFE_RELEASED_OfficialSetEX": _bird_sub_mode([r for r in rows_b180 if r["stratum"] == "SAFE_RELEASED"], "score_set"),
     }
@@ -250,6 +263,7 @@ def main() -> None:
         "strata_counts": dict(collections.Counter(r["stratum"] for r in rows_bird)),
         "OVERALL_180_OfficialSetEX": _bird_sub_mode(rows_bird, "score_set"),
         "OVERALL_180_BagEX": _bird_sub_mode(rows_bird, "score_bag"),
+        "ADAPTIVE_SLICE_180_OfficialSetEX": _bird_adaptive_mode(rows_bird),
     }
 
     # 4. `GrainBoundary-120` (`40` Entity + `40` Safe 1:N Detail + `40` Natural Sibling-Multiplied Detail)
@@ -310,10 +324,15 @@ def main() -> None:
         "EHRSQL2024_100_Ledger": sec_ehr,
         "SqlSemantics_37_Deterministic_Suite": sem37,
     }
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     out_p = RESULTS_DIR / "canonical_paper_metrics.json"
-    out_p.write_text(json.dumps(canonical, indent=2) + "\n", encoding="utf-8")
-    print(f"[OK] Recomputed paper metrics from per-task JSONL ledgers -> {out_p.relative_to(REPO_ROOT)}")
+    try:
+        RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(canonical, indent=2) + "\n", encoding="utf-8")
+        print(f"[OK] Recomputed paper metrics from per-task JSONL ledgers -> {out_p.relative_to(REPO_ROOT)}")
+    except OSError:
+        existing = json.loads(out_p.read_text(encoding="utf-8"))
+        assert existing == canonical, "Read-only recompute differs from committed canonical_paper_metrics.json!"
+        print(f"[OK] Read-only verified 100% byte-match with {out_p.relative_to(REPO_ROOT)}")
     print("  PG16-54:", sec_pg16["arms"])
     print("  BIRD-180 Unfiltered 9-DB (Set EX):", json.dumps(sec_bird180_unfiltered["OVERALL_180_OfficialSetEX"], indent=2))
     print("  BIRD-180 Join-Focused 9-DB (Set EX):", json.dumps(sec_bird180_join_subset["OVERALL_180_OfficialSetEX"], indent=2))
