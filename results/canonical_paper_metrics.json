@@ -12,61 +12,85 @@
         "solved": 27,
         "ex_pct": 20.0,
         "route_hits": 100,
+        "avg_calls": 2.03,
         "avg_ptok": 3535.7
       },
       "CHESS_35k_G": {
         "solved": 20,
         "ex_pct": 14.81,
         "route_hits": 97,
+        "avg_calls": 2.24,
         "avg_ptok": 3778.1
       },
       "OG_96k_NoG": {
         "solved": 28,
         "ex_pct": 20.74,
         "route_hits": 94,
+        "avg_calls": 1.94,
         "avg_ptok": 10211.5
       },
       "OG_96k_G": {
         "solved": 32,
         "ex_pct": 23.7,
         "route_hits": 94,
+        "avg_calls": 1.81,
         "avg_ptok": 9559.2
       },
       "CHESS_11k_NoG": {
         "solved": 25,
         "ex_pct": 18.52,
         "route_hits": 108,
+        "avg_calls": 1.89,
         "avg_ptok": 10664.4
       },
       "CHESS_11k_G": {
         "solved": 23,
         "ex_pct": 17.04,
         "route_hits": 107,
+        "avg_calls": 2.0,
         "avg_ptok": 11395.7
       },
       "OG_36k_NoG": {
         "solved": 26,
         "ex_pct": 19.26,
         "route_hits": 84,
+        "avg_calls": 1.82,
         "avg_ptok": 3616.0
       },
       "OG_39k_G": {
         "solved": 30,
         "ex_pct": 22.22,
         "route_hits": 85,
+        "avg_calls": 1.93,
         "avg_ptok": 3873.9
       },
       "IsoSwap_OGTopDB_G": {
         "solved": 26,
         "ex_pct": 19.26,
         "route_hits": 93,
+        "avg_calls": 2.07,
         "avg_ptok": 3657.6
       },
       "IsoSwap_StrictSameDB_G": {
         "solved": 19,
         "ex_pct": 14.07,
         "route_hits": 88,
+        "avg_calls": 0.0,
         "avg_ptok": 4004.0
+      },
+      "AutoOntology_30DB_gpt41": {
+        "solved": 0,
+        "ex_pct": 0.0,
+        "route_hits": 0,
+        "avg_calls": 2.23,
+        "avg_ptok": 14791.6
+      },
+      "ReFoRCE_30DB_gpt41": {
+        "solved": 13,
+        "ex_pct": 9.63,
+        "route_hits": 0,
+        "avg_calls": 2.09,
+        "avg_ptok": 11641.5
       }
     },
     "Main_2x2_DiD": {
@@ -238,6 +262,45 @@
       "losses": 8,
       "net": -1,
       "delta_pp": -0.74,
+      "mcnemar_p": 1.0
+    }
+  },
+  "Table11_PG16_Official_Spider2_54": {
+    "n_tasks": 54,
+    "arms": {
+      "CHESS_NoGuard": {
+        "solved": 23,
+        "ex_pct": 42.59,
+        "avg_ptok": 2711.8
+      },
+      "CHESS_PG_OGGuard": {
+        "solved": 22,
+        "ex_pct": 40.74,
+        "avg_ptok": 3221.3
+      },
+      "OGSlice_NoGuard": {
+        "solved": 25,
+        "ex_pct": 46.3,
+        "avg_ptok": 4034.4
+      },
+      "OGSlice_PG_OGGuard": {
+        "solved": 26,
+        "ex_pct": 48.15,
+        "avg_ptok": 3880.9
+      }
+    },
+    "CHESS_guard_effect": {
+      "wins": 5,
+      "losses": 6,
+      "net": -1,
+      "delta_pp": -1.85,
+      "mcnemar_p": 1.0
+    },
+    "OG_guard_effect": {
+      "wins": 3,
+      "losses": 2,
+      "net": 1,
+      "delta_pp": 1.85,
       "mcnemar_p": 1.0
     }
   },
@@ -435,75 +498,532 @@
       "mcnemar_p": 0.324009
     }
   },
-  "Table13_HeldOut_BIRD220_FrozenDraft_Mechanism": {
-    "n_total": 220,
+  "Table12_HeldOut_BIRD180_Unfiltered_9DB_ZeroOverlap": {
+    "n_total": 180,
+    "n_strictly_disjoint_dbs": 9,
+    "gold_join_count_in_unfiltered_sample": 108,
     "strata_counts": {
-      "UNWARNED": 151,
-      "STRATUM_F": 57,
-      "STRATUM_J": 9,
-      "SAFE_RELEASED": 3
+      "UNWARNED": 121,
+      "STRATUM_F": 48,
+      "STRATUM_J": 10,
+      "SAFE_RELEASED": 1
     },
-    "OVERALL_220": {
-      "n": 220,
+    "OVERALL_180_OfficialSetEX": {
+      "n": 180,
       "arms": {
         "Q0_NoGuard": {
-          "solved": 72,
-          "ex_pct": 32.73,
-          "avg_ptok": 198.7,
+          "solved": 67,
+          "ex_pct": 37.22,
+          "avg_ptok": 190.6,
           "rescues_0to1": 0,
           "regressions_1to0": 0,
           "net": 0,
           "mcnemar_p_vs_Q0": 1.0
         },
         "R0_WarnOnly": {
-          "solved": 75,
-          "ex_pct": 34.09,
-          "avg_ptok": 309.6,
-          "rescues_0to1": 3,
+          "solved": 72,
+          "ex_pct": 40.0,
+          "avg_ptok": 300.0,
+          "rescues_0to1": 5,
           "regressions_1to0": 0,
-          "net": 3,
-          "mcnemar_p_vs_Q0": 0.25
+          "net": 5,
+          "mcnemar_p_vs_Q0": 0.0625
         },
         "R1_GenericCols": {
-          "solved": 78,
-          "ex_pct": 35.45,
-          "avg_ptok": 393.9,
-          "rescues_0to1": 7,
-          "regressions_1to0": 1,
-          "net": 6,
-          "mcnemar_p_vs_Q0": 0.070312
+          "solved": 75,
+          "ex_pct": 41.67,
+          "avg_ptok": 389.6,
+          "rescues_0to1": 8,
+          "regressions_1to0": 0,
+          "net": 8,
+          "mcnemar_p_vs_Q0": 0.007812
         },
         "R2_KeysBridgesOnly": {
-          "solved": 79,
-          "ex_pct": 35.91,
-          "avg_ptok": 413.2,
-          "rescues_0to1": 7,
+          "solved": 73,
+          "ex_pct": 40.56,
+          "avg_ptok": 406.1,
+          "rescues_0to1": 6,
           "regressions_1to0": 0,
-          "net": 7,
-          "mcnemar_p_vs_Q0": 0.015625
+          "net": 6,
+          "mcnemar_p_vs_Q0": 0.03125
         },
         "R3_DeepColsProbesOnly": {
-          "solved": 86,
-          "ex_pct": 39.09,
-          "avg_ptok": 435.8,
-          "rescues_0to1": 14,
+          "solved": 77,
+          "ex_pct": 42.78,
+          "avg_ptok": 433.5,
+          "rescues_0to1": 10,
           "regressions_1to0": 0,
-          "net": 14,
-          "mcnemar_p_vs_Q0": 0.000122
+          "net": 10,
+          "mcnemar_p_vs_Q0": 0.001953
         },
         "R4_DiagExpand_Ours": {
-          "solved": 84,
-          "ex_pct": 38.18,
-          "avg_ptok": 423.7,
-          "rescues_0to1": 12,
+          "solved": 77,
+          "ex_pct": 42.78,
+          "avg_ptok": 427.4,
+          "rescues_0to1": 10,
           "regressions_1to0": 0,
-          "net": 12,
-          "mcnemar_p_vs_Q0": 0.000488
+          "net": 10,
+          "mcnemar_p_vs_Q0": 0.001953
         },
         "R5_FullDB_Ceiling": {
-          "solved": 84,
-          "ex_pct": 38.18,
-          "avg_ptok": 1029.5,
+          "solved": 85,
+          "ex_pct": 47.22,
+          "avg_ptok": 973.5,
+          "rescues_0to1": 18,
+          "regressions_1to0": 0,
+          "net": 18,
+          "mcnemar_p_vs_Q0": 8e-06
+        }
+      },
+      "R4_vs_R0_WarnOnly": {
+        "wins": 6,
+        "losses": 1,
+        "net": 5,
+        "delta_pp": 2.78,
+        "mcnemar_p": 0.125
+      },
+      "R4_vs_R5_FullDB": {
+        "wins": 1,
+        "losses": 9,
+        "net": -8,
+        "delta_pp": -4.44,
+        "mcnemar_p": 0.021484
+      },
+      "R3_vs_R0_WarnOnly": {
+        "wins": 6,
+        "losses": 1,
+        "net": 5,
+        "delta_pp": 2.78,
+        "mcnemar_p": 0.125
+      }
+    },
+    "OVERALL_180_BagEX": {
+      "n": 180,
+      "arms": {
+        "Q0_NoGuard": {
+          "solved": 63,
+          "ex_pct": 35.0,
+          "avg_ptok": 190.6,
+          "rescues_0to1": 0,
+          "regressions_1to0": 0,
+          "net": 0,
+          "mcnemar_p_vs_Q0": 1.0
+        },
+        "R0_WarnOnly": {
+          "solved": 68,
+          "ex_pct": 37.78,
+          "avg_ptok": 300.0,
+          "rescues_0to1": 5,
+          "regressions_1to0": 0,
+          "net": 5,
+          "mcnemar_p_vs_Q0": 0.0625
+        },
+        "R1_GenericCols": {
+          "solved": 71,
+          "ex_pct": 39.44,
+          "avg_ptok": 389.6,
+          "rescues_0to1": 8,
+          "regressions_1to0": 0,
+          "net": 8,
+          "mcnemar_p_vs_Q0": 0.007812
+        },
+        "R2_KeysBridgesOnly": {
+          "solved": 69,
+          "ex_pct": 38.33,
+          "avg_ptok": 406.1,
+          "rescues_0to1": 6,
+          "regressions_1to0": 0,
+          "net": 6,
+          "mcnemar_p_vs_Q0": 0.03125
+        },
+        "R3_DeepColsProbesOnly": {
+          "solved": 72,
+          "ex_pct": 40.0,
+          "avg_ptok": 433.5,
+          "rescues_0to1": 9,
+          "regressions_1to0": 0,
+          "net": 9,
+          "mcnemar_p_vs_Q0": 0.003906
+        },
+        "R4_DiagExpand_Ours": {
+          "solved": 72,
+          "ex_pct": 40.0,
+          "avg_ptok": 427.4,
+          "rescues_0to1": 9,
+          "regressions_1to0": 0,
+          "net": 9,
+          "mcnemar_p_vs_Q0": 0.003906
+        },
+        "R5_FullDB_Ceiling": {
+          "solved": 80,
+          "ex_pct": 44.44,
+          "avg_ptok": 973.5,
+          "rescues_0to1": 17,
+          "regressions_1to0": 0,
+          "net": 17,
+          "mcnemar_p_vs_Q0": 1.5e-05
+        }
+      },
+      "R4_vs_R0_WarnOnly": {
+        "wins": 5,
+        "losses": 1,
+        "net": 4,
+        "delta_pp": 2.22,
+        "mcnemar_p": 0.21875
+      },
+      "R4_vs_R5_FullDB": {
+        "wins": 1,
+        "losses": 9,
+        "net": -8,
+        "delta_pp": -4.44,
+        "mcnemar_p": 0.021484
+      },
+      "R3_vs_R0_WarnOnly": {
+        "wins": 5,
+        "losses": 1,
+        "net": 4,
+        "delta_pp": 2.22,
+        "mcnemar_p": 0.21875
+      }
+    },
+    "BLOCKED_OfficialSetEX": {
+      "n": 58,
+      "arms": {
+        "Q0_NoGuard": {
+          "solved": 4,
+          "ex_pct": 6.9,
+          "avg_ptok": 191.2,
+          "rescues_0to1": 0,
+          "regressions_1to0": 0,
+          "net": 0,
+          "mcnemar_p_vs_Q0": 1.0
+        },
+        "R0_WarnOnly": {
+          "solved": 9,
+          "ex_pct": 15.52,
+          "avg_ptok": 526.9,
+          "rescues_0to1": 5,
+          "regressions_1to0": 0,
+          "net": 5,
+          "mcnemar_p_vs_Q0": 0.0625
+        },
+        "R1_GenericCols": {
+          "solved": 12,
+          "ex_pct": 20.69,
+          "avg_ptok": 799.0,
+          "rescues_0to1": 8,
+          "regressions_1to0": 0,
+          "net": 8,
+          "mcnemar_p_vs_Q0": 0.007812
+        },
+        "R2_KeysBridgesOnly": {
+          "solved": 10,
+          "ex_pct": 17.24,
+          "avg_ptok": 849.7,
+          "rescues_0to1": 6,
+          "regressions_1to0": 0,
+          "net": 6,
+          "mcnemar_p_vs_Q0": 0.03125
+        },
+        "R3_DeepColsProbesOnly": {
+          "solved": 14,
+          "ex_pct": 24.14,
+          "avg_ptok": 934.7,
+          "rescues_0to1": 10,
+          "regressions_1to0": 0,
+          "net": 10,
+          "mcnemar_p_vs_Q0": 0.001953
+        },
+        "R4_DiagExpand_Ours": {
+          "solved": 14,
+          "ex_pct": 24.14,
+          "avg_ptok": 926.2,
+          "rescues_0to1": 10,
+          "regressions_1to0": 0,
+          "net": 10,
+          "mcnemar_p_vs_Q0": 0.001953
+        },
+        "R5_FullDB_Ceiling": {
+          "solved": 22,
+          "ex_pct": 37.93,
+          "avg_ptok": 2601.5,
+          "rescues_0to1": 18,
+          "regressions_1to0": 0,
+          "net": 18,
+          "mcnemar_p_vs_Q0": 8e-06
+        }
+      },
+      "R4_vs_R0_WarnOnly": {
+        "wins": 6,
+        "losses": 1,
+        "net": 5,
+        "delta_pp": 8.62,
+        "mcnemar_p": 0.125
+      },
+      "R4_vs_R5_FullDB": {
+        "wins": 1,
+        "losses": 9,
+        "net": -8,
+        "delta_pp": -13.79,
+        "mcnemar_p": 0.021484
+      },
+      "R3_vs_R0_WarnOnly": {
+        "wins": 6,
+        "losses": 1,
+        "net": 5,
+        "delta_pp": 8.62,
+        "mcnemar_p": 0.125
+      }
+    },
+    "SAFE_RELEASED_OfficialSetEX": {
+      "n": 1,
+      "arms": {
+        "Q0_NoGuard": {
+          "solved": 1,
+          "ex_pct": 100.0,
+          "avg_ptok": 157.0,
+          "rescues_0to1": 0,
+          "regressions_1to0": 0,
+          "net": 0,
+          "mcnemar_p_vs_Q0": 1.0
+        },
+        "R0_WarnOnly": {
+          "solved": 1,
+          "ex_pct": 100.0,
+          "avg_ptok": 386.0,
+          "rescues_0to1": 0,
+          "regressions_1to0": 0,
+          "net": 0,
+          "mcnemar_p_vs_Q0": 1.0
+        },
+        "R1_GenericCols": {
+          "solved": 1,
+          "ex_pct": 100.0,
+          "avg_ptok": 722.0,
+          "rescues_0to1": 0,
+          "regressions_1to0": 0,
+          "net": 0,
+          "mcnemar_p_vs_Q0": 1.0
+        },
+        "R2_KeysBridgesOnly": {
+          "solved": 1,
+          "ex_pct": 100.0,
+          "avg_ptok": 752.0,
+          "rescues_0to1": 0,
+          "regressions_1to0": 0,
+          "net": 0,
+          "mcnemar_p_vs_Q0": 1.0
+        },
+        "R3_DeepColsProbesOnly": {
+          "solved": 1,
+          "ex_pct": 100.0,
+          "avg_ptok": 764.0,
+          "rescues_0to1": 0,
+          "regressions_1to0": 0,
+          "net": 0,
+          "mcnemar_p_vs_Q0": 1.0
+        },
+        "R4_DiagExpand_Ours": {
+          "solved": 1,
+          "ex_pct": 100.0,
+          "avg_ptok": 157.0,
+          "rescues_0to1": 0,
+          "regressions_1to0": 0,
+          "net": 0,
+          "mcnemar_p_vs_Q0": 1.0
+        },
+        "R5_FullDB_Ceiling": {
+          "solved": 1,
+          "ex_pct": 100.0,
+          "avg_ptok": 1286.0,
+          "rescues_0to1": 0,
+          "regressions_1to0": 0,
+          "net": 0,
+          "mcnemar_p_vs_Q0": 1.0
+        }
+      },
+      "R4_vs_R0_WarnOnly": {
+        "wins": 0,
+        "losses": 0,
+        "net": 0,
+        "delta_pp": 0.0,
+        "mcnemar_p": 1.0
+      },
+      "R4_vs_R5_FullDB": {
+        "wins": 0,
+        "losses": 0,
+        "net": 0,
+        "delta_pp": 0.0,
+        "mcnemar_p": 1.0
+      },
+      "R3_vs_R0_WarnOnly": {
+        "wins": 0,
+        "losses": 0,
+        "net": 0,
+        "delta_pp": 0.0,
+        "mcnemar_p": 1.0
+      }
+    }
+  },
+  "Table12_HeldOut_BIRD180_JoinFocused_9DB_ZeroOverlap": {
+    "n_total": 180,
+    "n_strictly_disjoint_dbs": 9,
+    "strata_counts": {
+      "UNWARNED": 120,
+      "STRATUM_F": 50,
+      "STRATUM_J": 7,
+      "SAFE_RELEASED": 3
+    },
+    "OVERALL_180_OfficialSetEX": {
+      "n": 180,
+      "arms": {
+        "Q0_NoGuard": {
+          "solved": 60,
+          "ex_pct": 33.33,
+          "avg_ptok": 193.5,
+          "rescues_0to1": 0,
+          "regressions_1to0": 0,
+          "net": 0,
+          "mcnemar_p_vs_Q0": 1.0
+        },
+        "R0_WarnOnly": {
+          "solved": 62,
+          "ex_pct": 34.44,
+          "avg_ptok": 304.1,
+          "rescues_0to1": 2,
+          "regressions_1to0": 0,
+          "net": 2,
+          "mcnemar_p_vs_Q0": 0.5
+        },
+        "R1_GenericCols": {
+          "solved": 65,
+          "ex_pct": 36.11,
+          "avg_ptok": 391.2,
+          "rescues_0to1": 6,
+          "regressions_1to0": 1,
+          "net": 5,
+          "mcnemar_p_vs_Q0": 0.125
+        },
+        "R2_KeysBridgesOnly": {
+          "solved": 66,
+          "ex_pct": 36.67,
+          "avg_ptok": 412.5,
+          "rescues_0to1": 6,
+          "regressions_1to0": 0,
+          "net": 6,
+          "mcnemar_p_vs_Q0": 0.03125
+        },
+        "R3_DeepColsProbesOnly": {
+          "solved": 73,
+          "ex_pct": 40.56,
+          "avg_ptok": 437.8,
+          "rescues_0to1": 13,
+          "regressions_1to0": 0,
+          "net": 13,
+          "mcnemar_p_vs_Q0": 0.000244
+        },
+        "R4_DiagExpand_Ours": {
+          "solved": 71,
+          "ex_pct": 39.44,
+          "avg_ptok": 423.5,
+          "rescues_0to1": 11,
+          "regressions_1to0": 0,
+          "net": 11,
+          "mcnemar_p_vs_Q0": 0.000977
+        },
+        "R5_FullDB_Ceiling": {
+          "solved": 75,
+          "ex_pct": 41.67,
+          "avg_ptok": 973.5,
+          "rescues_0to1": 17,
+          "regressions_1to0": 2,
+          "net": 15,
+          "mcnemar_p_vs_Q0": 0.000729
+        }
+      },
+      "R4_vs_R0_WarnOnly": {
+        "wins": 9,
+        "losses": 0,
+        "net": 9,
+        "delta_pp": 5.0,
+        "mcnemar_p": 0.003906
+      },
+      "R4_vs_R5_FullDB": {
+        "wins": 4,
+        "losses": 8,
+        "net": -4,
+        "delta_pp": -2.22,
+        "mcnemar_p": 0.387695
+      },
+      "R3_vs_R0_WarnOnly": {
+        "wins": 11,
+        "losses": 0,
+        "net": 11,
+        "delta_pp": 6.11,
+        "mcnemar_p": 0.000977
+      }
+    },
+    "OVERALL_180_BagEX": {
+      "n": 180,
+      "arms": {
+        "Q0_NoGuard": {
+          "solved": 57,
+          "ex_pct": 31.67,
+          "avg_ptok": 193.5,
+          "rescues_0to1": 0,
+          "regressions_1to0": 0,
+          "net": 0,
+          "mcnemar_p_vs_Q0": 1.0
+        },
+        "R0_WarnOnly": {
+          "solved": 59,
+          "ex_pct": 32.78,
+          "avg_ptok": 304.1,
+          "rescues_0to1": 2,
+          "regressions_1to0": 0,
+          "net": 2,
+          "mcnemar_p_vs_Q0": 0.5
+        },
+        "R1_GenericCols": {
+          "solved": 62,
+          "ex_pct": 34.44,
+          "avg_ptok": 391.2,
+          "rescues_0to1": 6,
+          "regressions_1to0": 1,
+          "net": 5,
+          "mcnemar_p_vs_Q0": 0.125
+        },
+        "R2_KeysBridgesOnly": {
+          "solved": 63,
+          "ex_pct": 35.0,
+          "avg_ptok": 412.5,
+          "rescues_0to1": 6,
+          "regressions_1to0": 0,
+          "net": 6,
+          "mcnemar_p_vs_Q0": 0.03125
+        },
+        "R3_DeepColsProbesOnly": {
+          "solved": 70,
+          "ex_pct": 38.89,
+          "avg_ptok": 437.8,
+          "rescues_0to1": 13,
+          "regressions_1to0": 0,
+          "net": 13,
+          "mcnemar_p_vs_Q0": 0.000244
+        },
+        "R4_DiagExpand_Ours": {
+          "solved": 68,
+          "ex_pct": 37.78,
+          "avg_ptok": 423.5,
+          "rescues_0to1": 11,
+          "regressions_1to0": 0,
+          "net": 11,
+          "mcnemar_p_vs_Q0": 0.000977
+        },
+        "R5_FullDB_Ceiling": {
+          "solved": 69,
+          "ex_pct": 38.33,
+          "avg_ptok": 973.5,
           "rescues_0to1": 14,
           "regressions_1to0": 2,
           "net": 12,
@@ -514,378 +1034,22 @@
         "wins": 9,
         "losses": 0,
         "net": 9,
-        "delta_pp": 4.09,
-        "mcnemar_p": 0.003906
-      },
-      "R4_vs_R5_FullDB": {
-        "wins": 6,
-        "losses": 6,
-        "net": 0,
-        "delta_pp": 0.0,
-        "mcnemar_p": 1.0
-      },
-      "R3_vs_R0_WarnOnly": {
-        "wins": 11,
-        "losses": 0,
-        "net": 11,
         "delta_pp": 5.0,
-        "mcnemar_p": 0.000977
-      }
-    },
-    "BLOCKED_66": {
-      "n": 66,
-      "arms": {
-        "Q0_NoGuard": {
-          "solved": 2,
-          "ex_pct": 3.03,
-          "avg_ptok": 208.6,
-          "rescues_0to1": 0,
-          "regressions_1to0": 0,
-          "net": 0,
-          "mcnemar_p_vs_Q0": 1.0
-        },
-        "R0_WarnOnly": {
-          "solved": 5,
-          "ex_pct": 7.58,
-          "avg_ptok": 565.6,
-          "rescues_0to1": 3,
-          "regressions_1to0": 0,
-          "net": 3,
-          "mcnemar_p_vs_Q0": 0.25
-        },
-        "R1_GenericCols": {
-          "solved": 9,
-          "ex_pct": 13.64,
-          "avg_ptok": 831.4,
-          "rescues_0to1": 7,
-          "regressions_1to0": 0,
-          "net": 7,
-          "mcnemar_p_vs_Q0": 0.015625
-        },
-        "R2_KeysBridgesOnly": {
-          "solved": 9,
-          "ex_pct": 13.64,
-          "avg_ptok": 894.3,
-          "rescues_0to1": 7,
-          "regressions_1to0": 0,
-          "net": 7,
-          "mcnemar_p_vs_Q0": 0.015625
-        },
-        "R3_DeepColsProbesOnly": {
-          "solved": 16,
-          "ex_pct": 24.24,
-          "avg_ptok": 966.5,
-          "rescues_0to1": 14,
-          "regressions_1to0": 0,
-          "net": 14,
-          "mcnemar_p_vs_Q0": 0.000122
-        },
-        "R4_DiagExpand_Ours": {
-          "solved": 14,
-          "ex_pct": 21.21,
-          "avg_ptok": 958.4,
-          "rescues_0to1": 12,
-          "regressions_1to0": 0,
-          "net": 12,
-          "mcnemar_p_vs_Q0": 0.000488
-        },
-        "R5_FullDB_Ceiling": {
-          "solved": 16,
-          "ex_pct": 24.24,
-          "avg_ptok": 2892.4,
-          "rescues_0to1": 14,
-          "regressions_1to0": 0,
-          "net": 14,
-          "mcnemar_p_vs_Q0": 0.000122
-        }
-      },
-      "R4_vs_R0_WarnOnly": {
-        "wins": 9,
-        "losses": 0,
-        "net": 9,
-        "delta_pp": 13.64,
         "mcnemar_p": 0.003906
       },
       "R4_vs_R5_FullDB": {
-        "wins": 4,
+        "wins": 5,
         "losses": 6,
-        "net": -2,
-        "delta_pp": -3.03,
-        "mcnemar_p": 0.753906
+        "net": -1,
+        "delta_pp": -0.56,
+        "mcnemar_p": 1.0
       },
       "R3_vs_R0_WarnOnly": {
         "wins": 11,
         "losses": 0,
         "net": 11,
-        "delta_pp": 16.67,
+        "delta_pp": 6.11,
         "mcnemar_p": 0.000977
-      }
-    },
-    "STRATUM_J_9": {
-      "n": 9,
-      "arms": {
-        "Q0_NoGuard": {
-          "solved": 2,
-          "ex_pct": 22.22,
-          "avg_ptok": 213.6,
-          "rescues_0to1": 0,
-          "regressions_1to0": 0,
-          "net": 0,
-          "mcnemar_p_vs_Q0": 1.0
-        },
-        "R0_WarnOnly": {
-          "solved": 2,
-          "ex_pct": 22.22,
-          "avg_ptok": 645.8,
-          "rescues_0to1": 0,
-          "regressions_1to0": 0,
-          "net": 0,
-          "mcnemar_p_vs_Q0": 1.0
-        },
-        "R1_GenericCols": {
-          "solved": 2,
-          "ex_pct": 22.22,
-          "avg_ptok": 914.7,
-          "rescues_0to1": 0,
-          "regressions_1to0": 0,
-          "net": 0,
-          "mcnemar_p_vs_Q0": 1.0
-        },
-        "R2_KeysBridgesOnly": {
-          "solved": 2,
-          "ex_pct": 22.22,
-          "avg_ptok": 991.7,
-          "rescues_0to1": 0,
-          "regressions_1to0": 0,
-          "net": 0,
-          "mcnemar_p_vs_Q0": 1.0
-        },
-        "R3_DeepColsProbesOnly": {
-          "solved": 4,
-          "ex_pct": 44.44,
-          "avg_ptok": 1051.4,
-          "rescues_0to1": 2,
-          "regressions_1to0": 0,
-          "net": 2,
-          "mcnemar_p_vs_Q0": 0.5
-        },
-        "R4_DiagExpand_Ours": {
-          "solved": 2,
-          "ex_pct": 22.22,
-          "avg_ptok": 991.7,
-          "rescues_0to1": 0,
-          "regressions_1to0": 0,
-          "net": 0,
-          "mcnemar_p_vs_Q0": 1.0
-        },
-        "R5_FullDB_Ceiling": {
-          "solved": 2,
-          "ex_pct": 22.22,
-          "avg_ptok": 2726.7,
-          "rescues_0to1": 0,
-          "regressions_1to0": 0,
-          "net": 0,
-          "mcnemar_p_vs_Q0": 1.0
-        }
-      },
-      "R4_vs_R0_WarnOnly": {
-        "wins": 0,
-        "losses": 0,
-        "net": 0,
-        "delta_pp": 0.0,
-        "mcnemar_p": 1.0
-      },
-      "R4_vs_R5_FullDB": {
-        "wins": 0,
-        "losses": 0,
-        "net": 0,
-        "delta_pp": 0.0,
-        "mcnemar_p": 1.0
-      },
-      "R3_vs_R0_WarnOnly": {
-        "wins": 2,
-        "losses": 0,
-        "net": 2,
-        "delta_pp": 22.22,
-        "mcnemar_p": 0.5
-      }
-    },
-    "STRATUM_F_57": {
-      "n": 57,
-      "arms": {
-        "Q0_NoGuard": {
-          "solved": 0,
-          "ex_pct": 0.0,
-          "avg_ptok": 207.8,
-          "rescues_0to1": 0,
-          "regressions_1to0": 0,
-          "net": 0,
-          "mcnemar_p_vs_Q0": 1.0
-        },
-        "R0_WarnOnly": {
-          "solved": 3,
-          "ex_pct": 5.26,
-          "avg_ptok": 552.9,
-          "rescues_0to1": 3,
-          "regressions_1to0": 0,
-          "net": 3,
-          "mcnemar_p_vs_Q0": 0.25
-        },
-        "R1_GenericCols": {
-          "solved": 7,
-          "ex_pct": 12.28,
-          "avg_ptok": 818.2,
-          "rescues_0to1": 7,
-          "regressions_1to0": 0,
-          "net": 7,
-          "mcnemar_p_vs_Q0": 0.015625
-        },
-        "R2_KeysBridgesOnly": {
-          "solved": 7,
-          "ex_pct": 12.28,
-          "avg_ptok": 878.9,
-          "rescues_0to1": 7,
-          "regressions_1to0": 0,
-          "net": 7,
-          "mcnemar_p_vs_Q0": 0.015625
-        },
-        "R3_DeepColsProbesOnly": {
-          "solved": 12,
-          "ex_pct": 21.05,
-          "avg_ptok": 953.1,
-          "rescues_0to1": 12,
-          "regressions_1to0": 0,
-          "net": 12,
-          "mcnemar_p_vs_Q0": 0.000488
-        },
-        "R4_DiagExpand_Ours": {
-          "solved": 12,
-          "ex_pct": 21.05,
-          "avg_ptok": 953.1,
-          "rescues_0to1": 12,
-          "regressions_1to0": 0,
-          "net": 12,
-          "mcnemar_p_vs_Q0": 0.000488
-        },
-        "R5_FullDB_Ceiling": {
-          "solved": 14,
-          "ex_pct": 24.56,
-          "avg_ptok": 2918.6,
-          "rescues_0to1": 14,
-          "regressions_1to0": 0,
-          "net": 14,
-          "mcnemar_p_vs_Q0": 0.000122
-        }
-      },
-      "R4_vs_R0_WarnOnly": {
-        "wins": 9,
-        "losses": 0,
-        "net": 9,
-        "delta_pp": 15.79,
-        "mcnemar_p": 0.003906
-      },
-      "R4_vs_R5_FullDB": {
-        "wins": 4,
-        "losses": 6,
-        "net": -2,
-        "delta_pp": -3.51,
-        "mcnemar_p": 0.753906
-      },
-      "R3_vs_R0_WarnOnly": {
-        "wins": 9,
-        "losses": 0,
-        "net": 9,
-        "delta_pp": 15.79,
-        "mcnemar_p": 0.003906
-      }
-    },
-    "SAFE_RELEASED_3": {
-      "n": 3,
-      "arms": {
-        "Q0_NoGuard": {
-          "solved": 3,
-          "ex_pct": 100.0,
-          "avg_ptok": 192.7,
-          "rescues_0to1": 0,
-          "regressions_1to0": 0,
-          "net": 0,
-          "mcnemar_p_vs_Q0": 1.0
-        },
-        "R0_WarnOnly": {
-          "solved": 3,
-          "ex_pct": 100.0,
-          "avg_ptok": 469.3,
-          "rescues_0to1": 0,
-          "regressions_1to0": 0,
-          "net": 0,
-          "mcnemar_p_vs_Q0": 1.0
-        },
-        "R1_GenericCols": {
-          "solved": 2,
-          "ex_pct": 66.67,
-          "avg_ptok": 806.7,
-          "rescues_0to1": 0,
-          "regressions_1to0": 1,
-          "net": -1,
-          "mcnemar_p_vs_Q0": 1.0
-        },
-        "R2_KeysBridgesOnly": {
-          "solved": 3,
-          "ex_pct": 100.0,
-          "avg_ptok": 838.3,
-          "rescues_0to1": 0,
-          "regressions_1to0": 0,
-          "net": 0,
-          "mcnemar_p_vs_Q0": 1.0
-        },
-        "R3_DeepColsProbesOnly": {
-          "solved": 3,
-          "ex_pct": 100.0,
-          "avg_ptok": 905.0,
-          "rescues_0to1": 0,
-          "regressions_1to0": 0,
-          "net": 0,
-          "mcnemar_p_vs_Q0": 1.0
-        },
-        "R4_DiagExpand_Ours": {
-          "solved": 3,
-          "ex_pct": 100.0,
-          "avg_ptok": 192.7,
-          "rescues_0to1": 0,
-          "regressions_1to0": 0,
-          "net": 0,
-          "mcnemar_p_vs_Q0": 1.0
-        },
-        "R5_FullDB_Ceiling": {
-          "solved": 1,
-          "ex_pct": 33.33,
-          "avg_ptok": 2072.7,
-          "rescues_0to1": 0,
-          "regressions_1to0": 2,
-          "net": -2,
-          "mcnemar_p_vs_Q0": 0.5
-        }
-      },
-      "R4_vs_R0_WarnOnly": {
-        "wins": 0,
-        "losses": 0,
-        "net": 0,
-        "delta_pp": 0.0,
-        "mcnemar_p": 1.0
-      },
-      "R4_vs_R5_FullDB": {
-        "wins": 2,
-        "losses": 0,
-        "net": 2,
-        "delta_pp": 66.67,
-        "mcnemar_p": 0.5
-      },
-      "R3_vs_R0_WarnOnly": {
-        "wins": 0,
-        "losses": 0,
-        "net": 0,
-        "delta_pp": 0.0,
-        "mcnemar_p": 1.0
       }
     }
   },
